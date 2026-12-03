@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Empty
+    Empty --> Owned: WMI interface acquired
+    Owned --> Owned: Move ownership or replace interface
+    Owned --> Released: WmiObjectDeleter calls Release
+    Released --> [*]
+    Empty --> [*]

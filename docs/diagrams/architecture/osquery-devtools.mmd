@@ -1,0 +1,13 @@
+flowchart TD
+    Input["Interactive terminal, script, or CLI argument"] --> Launcher["launchIntoShell"]
+    Launcher --> Parser["process_input and do_meta_command"]
+    Parser --> Local["Local SQL execution"]
+    Parser --> Remote["Remote extension execution"]
+    Local --> Database["SQLiteDBManager"]
+    Remote --> Extension["ExtensionManagerClient"]
+    Database --> Callback["shell_callback"]
+    Extension --> Callback
+    Callback --> Formatter["Output formatter"]
+    Formatter --> Output["stdout or diagnostic output"]
+    Parser --> Registry["RegistryFactory table metadata"]
+    Parser --> Config["Config packs"]

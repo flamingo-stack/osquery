@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Caller as Aarch64 consumer
+    participant Cipher as Cipher handle
+    participant Gcrypt as Libgcrypt
+    Caller->>Gcrypt: gcry_cipher_open algorithm, mode, flags
+    Gcrypt-->>Caller: Handle or error
+    Caller->>Cipher: gcry_cipher_setkey
+    Caller->>Cipher: gcry_cipher_setiv or gcry_cipher_setctr
+    Caller->>Cipher: gcry_cipher_authenticate for AEAD data
+    Caller->>Cipher: gcry_cipher_encrypt or gcry_cipher_decrypt
+    Caller->>Cipher: gcry_cipher_gettag or gcry_cipher_checktag
+    Caller->>Gcrypt: gcry_cipher_close

@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Caller as "Augeas caller"
+    participant Parse as "augl_parse_file"
+    participant Lex as "Flex scanner"
+    participant Bison as "Bison parser"
+    participant Error as "Augeas error handler"
+
+    Caller->>Parse: Parse filename
+    Parse->>Lex: Initialize file scanner
+    Lex-->>Bison: Return token and location
+    Bison->>Lex: Request next token
+    Bison-->>Parse: Return term tree or parse result
+    alt invalid input
+        Lex->>Error: Report lexical location
+        Bison->>Error: Report syntax location
+    end
+    Parse->>Lex: Close input and destroy scanner
+    Parse-->>Caller: Return success or failure

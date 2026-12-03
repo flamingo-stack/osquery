@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Core as "osquery Core"
+    participant Manager as "Extension Manager"
+    participant Extension as "Extension Process"
+    participant Registry as "Registry Factory"
+
+    Core->>Manager: Start manager endpoint
+    Extension->>Manager: Register metadata and registry routes
+    Manager->>Registry: Add broadcast and validate routes
+    Registry-->>Manager: Assign transient RouteUUID
+    Manager-->>Extension: Return UUID and core options
+    Extension->>Extension: Start UUID-specific Thrift server
+    Core->>Registry: Resolve registry item
+    Registry->>Extension: Forward call by RouteUUID
+    Extension-->>Registry: Return plugin response

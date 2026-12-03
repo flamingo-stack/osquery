@@ -1,0 +1,6 @@
+flowchart LR
+    FirmwareData["EFI device-path bytes"] --> Consumer["System-table consumer"]
+    Consumer --> Protocol["EFI_DEVICE_PATH_PROTOCOL"]
+    Consumer --> HardDrive["HARDDRIVE_DEVICE_PATH"]
+    Protocol --> Macros["Length, type, and end macros"]
+    HardDrive --> Record["Partition metadata or diagnostic"]

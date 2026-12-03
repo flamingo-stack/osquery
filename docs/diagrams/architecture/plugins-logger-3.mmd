@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Core as Osquery Core
+    participant Plugin as Filesystem Logger
+    participant Files as Filesystem
+    participant Glog as Glog
+    Core->>Plugin: Construct plugin
+    Core->>Plugin: setUp()
+    Plugin->>Files: Prepare filesystem logging state
+    Core->>Plugin: init(name, status log)
+    Plugin->>Glog: Configure status output
+    Plugin-->>Core: Return initialization status

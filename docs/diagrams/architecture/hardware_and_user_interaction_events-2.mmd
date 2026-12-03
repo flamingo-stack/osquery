@@ -1,0 +1,18 @@
+classDiagram
+    class EventSubscriber
+    class IOKitEventPublisher
+    class EventTappingEventPublisher
+    class HardwareEventSubscriber {
+        +init() Status
+        +Callback(ec, sc) Status
+    }
+    class UserInteractionSubscriber {
+        +init() Status
+        +configure() void
+        +Callback(ec, sc) Status
+    }
+
+    EventSubscriber <|-- HardwareEventSubscriber
+    EventSubscriber <|-- UserInteractionSubscriber
+    HardwareEventSubscriber --> IOKitEventPublisher
+    UserInteractionSubscriber --> EventTappingEventPublisher

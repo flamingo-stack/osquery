@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Configured
+    Configured --> Receiving: Hash constructed
+    Receiving --> Receiving: update called
+    Receiving --> Finalized: digest called
+    Configured --> Finalized: Empty input finalized
+    Finalized --> [*]

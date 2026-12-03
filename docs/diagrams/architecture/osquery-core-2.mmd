@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Main as "Main process"
+    participant Init as "Initializer"
+    participant Registry as "Registries"
+    participant DB as "Database"
+    participant Config as "Configuration plugin"
+    participant Logger as "Logger plugin"
+    participant Events as "Event factory"
+    Main->>Init: Construct and parse flags
+    Init->>Registry: Initialize plugins and tables
+    Init->>DB: Open and upgrade state when enabled
+    Init->>Config: Activate and load configuration
+    Init->>Logger: Activate and initialize result logging
+    Init->>Events: Attach event subscribers
+    Init-->>Main: Startup complete

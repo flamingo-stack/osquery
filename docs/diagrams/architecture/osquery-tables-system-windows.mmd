@@ -1,0 +1,37 @@
+flowchart TD
+    Query["SQL Query"] --> Context["QueryContext Constraints"]
+    Context --> Generators["Windows Table Generators"]
+
+    subgraph evidence["Execution And Host Evidence"]
+        Generators --> Processes["Processes And Memory Maps"]
+        Generators --> Prefetch["Prefetch Files"]
+        Generators --> Shimcache["Shimcache And AppCompat Shims"]
+        Generators --> Dns["DNS Cache"]
+    end
+
+    subgraph trust["Trust And Security"]
+        Generators --> Authenticode["Authenticode"]
+        Generators --> Certificates["Certificate Stores"]
+        Generators --> Security["Security Products"]
+        Generators --> Mitigations["KVA And Speculative Controls"]
+    end
+
+    subgraph management["Windows Management Data"]
+        Generators --> Registry["Registry"]
+        Generators --> Search["Windows Search"]
+        Generators --> Updates["Windows Update History"]
+        Generators --> Winget["WinGet Packages"]
+    end
+
+    subgraph diagnostics["Diagnostics And Hardware"]
+        Generators --> Crashes["Windows Crashes"]
+        Generators --> IntelME["Intel Management Engine"]
+    end
+
+    Registry --> Rows["Rows And QueryData"]
+    Processes --> Rows
+    Prefetch --> Rows
+    Authenticode --> Rows
+    Search --> Rows
+    Updates --> Rows
+    Rows --> SQLite["osquery SQLite Result"]

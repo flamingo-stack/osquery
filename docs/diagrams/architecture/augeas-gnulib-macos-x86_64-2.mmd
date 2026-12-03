@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Source as "Augeas source"
+    participant Wrapper as "Generated Gnulib header"
+    participant MacOS as "macOS system header"
+    participant Compiler as "C or C++ compiler"
+
+    Source->>Wrapper: Include platform-neutral header
+    Wrapper->>MacOS: include_next system declarations
+    MacOS-->>Wrapper: Native types and functions
+    Wrapper->>Wrapper: Apply guards and compatibility conditions
+    Wrapper->>Compiler: Emit aliases, attributes, and warnings
+    Compiler-->>Source: Consistent target API

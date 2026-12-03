@@ -1,0 +1,7 @@
+flowchart TD
+    MaskInput["Receive sockaddr containing a mask"] --> MaskFamily["Inspect address family"]
+    MaskFamily -->|"AF_INET6"| ScanSixteen["Scan 16 IPv6 bytes"]
+    MaskFamily -->|"Other family"| ScanFour["Scan 4 IPv4 bytes"]
+    ScanSixteen --> Count["Count leading one bits"]
+    ScanFour --> Count
+    Count --> Prefix["Return prefix length"]

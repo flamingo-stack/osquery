@@ -1,0 +1,8 @@
+flowchart TD
+    TicketCreated["Ticket Created"] --> DescriptorOwned["Ticket Owns Descriptors"]
+    DescriptorOwned --> ReadTransfer["Transfer Read Descriptor"]
+    DescriptorOwned --> WriteTransfer["Transfer Write Descriptor"]
+    ReadTransfer --> DescriptorReleased["Stored Slot Becomes -1"]
+    WriteTransfer --> DescriptorReleased
+    DescriptorOwned --> TicketDestroyed["Ticket Destroyed"]
+    TicketDestroyed --> CloseRemaining["Close Remaining Descriptors"]

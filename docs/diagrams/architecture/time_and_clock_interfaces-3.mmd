@@ -1,0 +1,15 @@
+flowchart TD
+    IncludeTime["Include generated time.h"] --> PartialCheck{{"Partial or recursive include?"}}
+    PartialCheck -->|"Yes"| NativeTime["Delegate to native time.h"]
+    PartialCheck -->|"No"| DefineTimeGuard["Define GNUlib time guard"]
+    DefineTimeGuard --> NativeTime
+    NativeTime --> CheckTypes["Check timespec and time_t"]
+    CheckTypes --> NativeTypes["Use native declarations"]
+    CheckTypes --> FallbackTypes["Emit configured fallback declarations"]
+    IncludeSysTime["Include generated sys/time.h"] --> SysGuard{{"Native sys/time guard already set?"}}
+    SysGuard -->|"Yes"| NativeSysTime["Delegate to native sys/time.h"]
+    SysGuard -->|"No"| DefineSysGuard["Define GNUlib sys/time guard"]
+    DefineSysGuard --> NativeSysTime
+    NativeSysTime --> TimevalCheck["Check timeval availability"]
+    TimevalCheck --> NativeTimeval["Use native timeval"]
+    TimevalCheck --> FallbackTimeval["Emit configured fallback timeval"]

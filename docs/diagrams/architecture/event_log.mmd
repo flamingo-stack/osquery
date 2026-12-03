@@ -1,0 +1,13 @@
+flowchart LR
+    Config["Windows Event Log subscription"] --> Publisher["WindowsEventLogPublisher"]
+    Publisher --> Subscription["EvtSubscription"]
+    Subscription --> Native["Windows Event Log API"]
+    Native --> Callback["EvtSubscription callback"]
+    Callback --> Service["WindowsEventLogParserService"]
+    Service --> XML["XML event text"]
+    XML --> XMLParser["parseWindowsEventLogXML"]
+    XMLParser --> Tree["Boost property tree"]
+    Tree --> ChannelStore["Channel-indexed event objects"]
+    ChannelStore --> Context["WindowsEventLogEC"]
+    Context --> Filter["shouldFire"]
+    Filter --> Consumers["osquery event consumers"]

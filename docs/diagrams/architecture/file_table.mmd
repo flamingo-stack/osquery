@@ -1,0 +1,12 @@
+flowchart TD
+    Query["osquery file query"] --> GenFile["genFile"]
+    GenFile --> Namespace{"Namespace constraint?"}
+    Namespace -->|"Yes"| NamespaceExec["generateInNamespace"]
+    Namespace -->|"No"| DirectExec["genFileImpl"]
+    NamespaceExec --> GenImpl["genFileImpl"]
+    DirectExec --> GenImpl
+    GenImpl --> Platform{{"Operating system?"}}
+    Platform -->|"Windows"| Windows["genFileWindows"]
+    Platform -->|"POSIX"| Posix["genFilePosix"]
+    Windows --> Results["QueryData rows"]
+    Posix --> Results

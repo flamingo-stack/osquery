@@ -1,0 +1,7 @@
+flowchart TD
+    Differential["Differential Result String"] --> LogString["logString()"]
+    Snapshot["Snapshot String"] --> LogSnapshot["logSnapshot()"]
+    LogString --> SharedWriter["logStringToFile()"]
+    LogSnapshot --> SharedWriter
+    SharedWriter --> Destination["Distinct Filesystem Destination"]
+    Destination --> WriteStatus["Status Result"]

@@ -1,0 +1,8 @@
+flowchart LR
+    Passphrase["Passphrase and salt"] --> KDF["Key derivation"]
+    RandomInput["System or external entropy"] --> RNG["Random generator"]
+    RNG --> KDF
+    RNG --> MPI["Random MPI"]
+    RNG --> Prime["Prime generation"]
+    KDF --> Key["Derived key material"]
+    Prime --> Group["Prime factors and group generator"]

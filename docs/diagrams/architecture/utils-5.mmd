@@ -1,0 +1,12 @@
+flowchart TD
+    Enumerate["Enumerate interfaces"] --> Record["Read ifaddrs record"]
+    Record --> IpCheck{{"Has IP address?"}}
+    IpCheck -->|"Yes"| IpConvert["ipAsString"]
+    IpCheck -->|"No"| IpEmpty["Store empty IP value"]
+    Record --> Mask["Read network mask"]
+    Mask --> PrefixConvert["netmaskFromIP"]
+    Record --> MacConvert["macAsString"]
+    IpConvert --> Row["Assemble networking row"]
+    IpEmpty --> Row
+    PrefixConvert --> Row
+    MacConvert --> Row

@@ -1,0 +1,12 @@
+flowchart TD
+    OS["Windows ETW"] --> Kernel["Kernel ETW Session"]
+    OS --> User["User ETW Session"]
+    Kernel --> KProvider["Kernel Providers"]
+    User --> UProvider["User Providers"]
+    KProvider --> Pre["Provider Pre-Processor"]
+    UProvider --> Pre
+    Pre --> Event["EtwEventData"]
+    Event --> Process["EtwPublisherProcesses"]
+    Event --> Dns["EtwPublisherDNS"]
+    Process --> Subscribers["Event Subscribers"]
+    Dns --> Subscribers

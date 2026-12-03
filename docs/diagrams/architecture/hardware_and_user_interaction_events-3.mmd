@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Registry as Event Registry
+    participant Subscriber as Hardware Subscriber
+    participant IOKit as IOKit Publisher
+    participant Stream as Event Stream
+
+    Registry->>Subscriber: Initialize subscriber
+    Subscriber->>Subscriber: Create subscription context
+    Subscriber->>IOKit: Subscribe callback
+    IOKit-->>Subscriber: Device attach or detach context
+    Subscriber->>Subscriber: Map action and device metadata
+    Subscriber->>Stream: Add hardware event row
+    Subscriber-->>IOKit: Return success status

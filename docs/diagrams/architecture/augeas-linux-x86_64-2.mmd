@@ -1,0 +1,14 @@
+flowchart TD
+    Open["Open source file"] --> ScanInit["Initialize scanner and state"]
+    ScanInit --> Read["Read next token"]
+    Read --> Match{{"Token accepted?"}}
+    Match -->|"yes"| Reduce["Shift or reduce grammar rule"]
+    Match -->|"no"| LexError["Report lexical error"]
+    Reduce --> Build["Build term, value, type, or tree"]
+    Build --> More{{"More input?"}}
+    More -->|"yes"| Read
+    More -->|"no"| Complete["Return parsed term tree"]
+    LexError --> Cleanup["Close and destroy scanner"]
+    More -->|"parser error"| ParseError["Report syntax error"]
+    ParseError --> Cleanup
+    Complete --> Cleanup

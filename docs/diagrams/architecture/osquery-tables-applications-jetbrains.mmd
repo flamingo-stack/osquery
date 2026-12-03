@@ -1,0 +1,11 @@
+flowchart TD
+    QueryContext["Query Context"] --> UserDiscovery["User Discovery"]
+    UserDiscovery --> PlatformSelection["Platform Path Selection"]
+    PlatformSelection --> DirectoryTraversal["JetBrains Directory Traversal"]
+    DirectoryTraversal --> ArchiveHandling["JAR Archive Handling"]
+    ArchiveHandling --> MetadataParsing["plugin.xml Metadata Parsing"]
+    MetadataParsing --> RowGeneration["Query Row Generation"]
+    RowGeneration --> QueryResults["JetBrains Plugin Rows"]
+    ArchiveHandling --> LibArchive["libarchive"]
+    DirectoryTraversal --> Filesystem["osquery Filesystem Utilities"]
+    RowGeneration --> TableCore["osquery Table Core"]

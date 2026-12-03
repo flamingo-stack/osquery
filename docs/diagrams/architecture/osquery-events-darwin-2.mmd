@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Config as "Configuration"
+    participant Publisher as "Darwin publisher"
+    participant Native as "macOS API"
+    participant Context as "Event context"
+    participant Subscriber as "Event subscriber"
+
+    Config->>Publisher: Create subscription
+    Publisher->>Native: Register callback or polling source
+    Native-->>Publisher: Native notification
+    Publisher->>Context: Normalize event data
+    Publisher->>Publisher: Apply subscription matching
+    Publisher->>Subscriber: Dispatch matching event
+    Config->>Publisher: Reconfigure or tear down
+    Publisher->>Native: Stop and release source

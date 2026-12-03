@@ -1,0 +1,16 @@
+flowchart TD
+    Caller["osquery or library caller"] --> Control["Version and control API"]
+    Caller --> DataModel["S-expressions and MPI data model"]
+    Caller --> Symmetric["Cipher and MAC handles"]
+    Caller --> Digest["Message-digest handles"]
+    Caller --> Random["Random and prime services"]
+    DataModel --> PublicKey["Public-key operations"]
+    DataModel --> Elliptic["Elliptic-curve contexts"]
+    Symmetric --> CipherEngine["Cipher implementation"]
+    Digest --> HashEngine["Hash and HMAC implementation"]
+    Random --> KeyMaterial["Keys, nonces, and prime material"]
+    Control --> Errors["gcry_error_t and gpg-error compatibility"]
+    CipherEngine --> Errors
+    HashEngine --> Errors
+    PublicKey --> Errors
+    Random --> Errors

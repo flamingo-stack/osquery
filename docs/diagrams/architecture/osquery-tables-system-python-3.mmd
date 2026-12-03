@@ -1,0 +1,16 @@
+flowchart TD
+    Start["Start table generation"] --> Constraint{{"directory equality constraint?"}}
+    Constraint -->|"Yes"| Explicit["Use constrained directories"]
+    Constraint -->|"No"| Defaults["Expand default system paths"]
+    Explicit --> Scan["Scan site-package directories"]
+    Defaults --> Scan
+    Scan --> Early{{"Constraint supplied?"}}
+    Early -->|"Yes"| Return["Return QueryData"]
+    Early -->|"No"| Users["Discover user package paths"]
+    Users --> UserScan["Scan user site-package directories"]
+    UserScan --> Platform{{"macOS or Windows additions?"}}
+    Platform -->|"macOS"| Mac["Scan Python framework versions"]
+    Platform -->|"Windows"| Win["Scan machine Registry installations"]
+    Platform -->|"Neither"| Return
+    Mac --> Return
+    Win --> Return

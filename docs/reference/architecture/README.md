@@ -1,409 +1,134 @@
-# osquery – Repository Overview
+# osquery Repository Overview
 
-**Repository:** https://github.com/flamingo-stack/osquery  
-**Project Type:** Cross-platform system instrumentation and SQL-based telemetry engine  
+## Purpose
 
----
+`osquery` is a cross-platform system-observation engine. It exposes operating-system state through SQL tables, scheduled queries, event streams, configuration plugins, distributed queries, logging plugins, and extension processes.
 
-## Purpose of the Repository
+The repository combines:
 
-`osquery` is a high-performance, cross-platform system instrumentation framework that exposes operating system state as a relational database. It allows operators to query system information using SQL, transforming low-level OS data (processes, files, users, sockets, events, etc.) into structured, queryable tables.
+- A portable core for process lifecycle, configuration, SQL execution, storage, logging, scheduling, and plugins.
+- Platform-specific implementations for Linux, macOS, Windows, and POSIX systems.
+- Event publishers and subscribers for filesystem, process, network, audit, hardware, and system-log activity.
+- Virtual tables for applications, networking, system state, users, packages, certificates, files, hashes, and other host data.
+- Vendored and generated interfaces for libraries such as Augeas, Glog, Gflags, Libgcrypt, Libmagic, Blkid, and Libaudit.
+- Development tools, code generators, benchmarks, and continuous-integration utilities.
 
-The repository implements:
+The repository ecosystem snapshot records no upstream dependencies or downstream consumers for this repository. Because the snapshot has partial coverage, that absence does not prove that the project has no external integrations.
 
-- A secure embedded SQLite execution engine
-- A virtual table framework for system data
-- A pluggable configuration and logging system
-- A distributed query execution model
-- A publisher–subscriber eventing subsystem
-- A robust extension and IPC framework
-- A cross-platform filesystem abstraction layer
-- A pluggable persistent database layer
+## Architecture Overview
 
-Together, these modules form a telemetry agent capable of operating in standalone, scheduled, or centrally orchestrated modes.
-
----
-
-# End-to-End Architecture
-
-The osquery architecture is modular and layered. Below is the complete high-level flow from configuration to data output.
-
-```mermaid
-flowchart TD
-    Config["Core Config And Flags"] --> Scheduler["Scheduler"]
-    Scheduler --> SQLCore["SQL Core And Virtual Tables"]
-
-    SQLCore --> SQLite["Embedded SQLite"]
-    SQLite --> VTables["Virtual Tables"]
-    VTables --> TablePlugins["Table Plugins / Extensions"]
-
-    SQLCore --> DiffEngine["Diff Engine"]
-    DiffEngine --> LogItem["QueryLogItem"]
-
-    LogItem --> Logging["Logging Module"]
-    LogItem --> Distributed["Distributed Querying"]
-
-    Distributed --> RemoteHTTP["Remote HTTP"]
-
-    SQLCore --> Database["Database"]
-
-    Eventing["Eventing Core"] --> Database
-    Eventing --> SQLCore
-
-    Extensions["Extensions And IPC"] --> TablePlugins
-    Extensions --> Config
-    Extensions --> Logging
-
-    Watcher["Init Shutdown And Watcher"] --> Scheduler
-    Watcher --> Extensions
-```
-
----
-
-# Core Architectural Layers
-
-## 1. Runtime Control Plane
-
-**Modules:**
-- Core Init Shutdown And Watcher
-- Core Config And Flags
-
-Responsibilities:
-- Process lifecycle management
-- Worker/watchdog supervision
-- Dynamic configuration loading
-- Scheduled query orchestration
-- Flag and runtime option management
-
-### Process Model
-
-```mermaid
-flowchart TD
-    Init["Initializer"] --> RoleCheck["Determine Role"]
-    RoleCheck --> WatcherProc["Watcher Process"]
-    RoleCheck --> WorkerProc["Worker Process"]
-
-    WatcherProc --> WorkerProc
-    WorkerProc --> Config
-    WorkerProc --> SQL
-    WorkerProc --> Events
-    WorkerProc --> Logging
-```
-
-The watcher enforces CPU/memory limits and restarts workers if necessary.
-
----
-
-## 2. SQL Execution Engine
-
-**Module:**
-- SQL Core And Virtual Tables
-
-Responsibilities:
-- Embed and control SQLite
-- Register osquery tables as SQLite virtual tables
-- Execute ad-hoc and scheduled queries
-- Compute differential results
-- Produce structured logs
-
-### SQL Query Lifecycle
-
-```mermaid
-flowchart TD
-    ScheduledQuery["ScheduledQuery"] --> SQLInternal["SQLInternal"]
-    SQLInternal --> SQLite["SQLite Engine"]
-    SQLite --> VirtualTable["VirtualTable"]
-    VirtualTable --> TableRegistry["TablePlugin Registry"]
-
-    SQLInternal --> Results["QueryData"]
-    Results --> Diff["DiffResults"]
-    Diff --> LogItem["QueryLogItem"]
-    LogItem --> Logging
-```
-
-This layer enforces:
-- SQLite opcode allowlisting
-- PRAGMA restrictions
-- Required constraint enforcement
-- Controlled virtual table attachment
-
----
-
-## 3. Eventing System
-
-**Module:**
-- Eventing Core
-
-Implements a publisher–subscriber model where:
-
-- **Event Publishers** monitor system activity
-- **Event Subscribers** persist events and expose them as tables
-- Scheduled queries determine expiration windows
-
-```mermaid
-flowchart TD
-    OS["Operating System Event"] --> Publisher["EventPublisher"]
-    Publisher --> Subscriber["EventSubscriber"]
-    Subscriber --> Database
-    Database --> SQLCore
-```
-
-This allows real-time OS activity to be queried via SQL.
-
----
-
-## 4. Persistent State Layer
-
-**Module:**
-- Database
-
-Provides:
-- Domain-scoped key–value storage
-- RocksDB persistent backend
-- Ephemeral in-memory fallback
-- Schema versioning and migrations
-- Thread-safe reset protection
-
-Used for:
-- Scheduled query state
-- Event indexes
-- Distributed execution tracking
-- Performance metrics
-- Configuration caching
-
----
-
-## 5. Logging Pipeline
-
-**Module:**
-- Logging
-
-Provides pluggable logging backends via `LoggerPlugin`.
-
-Data sources:
-- Scheduled query results
-- Distributed query results
-- Event tables
-- Internal status logs
+The end-to-end runtime begins with process initialization and configuration loading. Configuration selects plugins, scheduled queries, event subscriptions, logging destinations, and runtime options. SQL statements are executed through SQLite-backed virtual tables, while event publishers deliver asynchronous operating-system activity to event subscribers. Results can be persisted, logged, returned through the shell, or transmitted through distributed-query and extension interfaces.
 
 ```mermaid
 flowchart LR
-    SQL --> Logger
-    Events --> Logger
-    Init --> Logger
-    Logger --> Filesystem["Filesystem Logger"]
+    Start["Process Initialization"] --> Config["Configuration Manager"]
+    Config --> Flags["Runtime Flags and Plugins"]
+    Config --> Schedule["Scheduled Queries"]
+    Config --> Events["Event Factory"]
+    Config --> Logger["Logger Plugins"]
+    Schedule --> SQL["SQLite SQL Engine"]
+    Shell["Interactive Shell"] --> SQL
+    Extensions["Extension Processes"] --> Registry["Plugin and Registry Layer"]
+    Registry --> SQL
+    SQL --> Tables["Virtual Table Plugins"]
+    Tables --> Platform["Platform Adapters"]
+    Platform --> Sources["Operating-System Sources"]
+    Events --> Publishers["Event Publishers"]
+    Publishers --> Subscribers["Event Subscribers"]
+    Subscribers --> EventRows["Event Table Rows"]
+    EventRows --> SQL
+    SQL --> Results["Query Results"]
+    Results --> Database["Database Layer"]
+    Results --> Logger
+    Results --> Distributed["Distributed Query Layer"]
+    Distributed --> Remote["Remote Distributed Service"]
 ```
 
----
+## Core Runtime Modules
 
-## 6. Distributed Querying
+### Osquery Core
 
-**Module:**
-- Distributed Querying
+[Osquery Core](https://github.com/flamingo-stack/osquery/tree/main/osquery/core) provides process lifecycle management, flags, initialization, shutdown coordination, logging contracts, scheduled-query result tracking, host identity, and worker supervision.
 
-Enables central orchestration of SQL execution across nodes.
+Its central interfaces connect the executable roles with registries, plugins, the database, the dispatcher, eventing, and platform adapters.
 
-```mermaid
-sequenceDiagram
-    participant Server
-    participant Agent
-    participant SQL
+### Configuration
 
-    Agent->>Server: Request distributed work
-    Server-->>Agent: JSON queries
-    Agent->>SQL: Execute query
-    SQL-->>Agent: Results
-    Agent->>Server: Submit results
-```
+[Osquery Config](https://github.com/flamingo-stack/osquery/blob/main/osquery/config/config.cpp) loads and validates configuration supplied by configuration plugins. It interprets schedules, packs, parser-plugin input, watched files, query performance state, and configuration refreshes.
 
-Features:
-- TLS-based transport plugin
-- SHA-256 query hashing
-- Denylisting of unstable queries
-- Performance recording
-- Result serialization
+The built-in configuration implementations are documented in [Plugins Config](https://github.com/flamingo-stack/osquery/tree/main/plugins/config), including filesystem-backed configuration and configuration parser plugins.
 
----
+### SQL And Virtual Tables
 
-## 7. Extensions and IPC
+[Osquery SQL](https://github.com/flamingo-stack/osquery/tree/main/osquery/sql) provides the SQLite execution layer and bridges SQLite virtual tables to osquery `TablePlugin` implementations.
 
-**Module:**
-- Extensions And IPC
+Detailed documentation is available through:
 
-Provides:
-- Thrift-based RPC layer
-- Extension Manager
-- Registry broadcasting
-- External table implementations
-- Cross-process plugin support
+- [SQLite Execution](https://github.com/flamingo-stack/osquery/tree/main/osquery/sql/sqlite_execution)
+- [Virtual Table Integration](https://github.com/flamingo-stack/osquery/tree/main/osquery/sql/virtual_table_integration)
 
-```mermaid
-flowchart LR
-    Core["osquery Core"] --> Manager["Extension Manager"]
-    Extension["Extension Process"] --> Manager
-    Core --> Extension
-```
+The table implementations are organized under [`osquery/tables`](https://github.com/flamingo-stack/osquery/tree/main/osquery/tables), with platform-specific families for applications, events, networking, system state, utility data, and YARA integration.
 
-Extensions can implement:
-- Tables
-- Config plugins
-- Logger plugins
-- Distributed plugins
+### Database
 
----
+[Osquery Database](https://github.com/flamingo-stack/osquery/tree/main/osquery/database) provides a storage abstraction for configuration state, scheduled-query data, event state, logs, carves, distributed-query metadata, and performance information.
 
-## 8. Filesystem and File Operations
+Its documented submodules are:
 
-**Module:**
-- Filesystem And Fileops
+- [Database Core](https://github.com/flamingo-stack/osquery/tree/main/osquery/database/database_core)
+- [Ephemeral Storage](https://github.com/flamingo-stack/osquery/tree/main/osquery/database/ephemeral_storage)
 
-Provides:
-- Cross-platform file abstraction
-- Permission enforcement
-- Safe executable validation
-- Globbing and traversal
-- Read size limits
-- Windows ACL parity with POSIX modes
+The database facade allows callers to use registry-backed storage without depending directly on a particular persistence engine.
 
-This module underpins:
-- Logging
-- Database storage
-- Extension loading
-- File-backed virtual tables
+### Events
 
----
+[Osquery Events](https://github.com/flamingo-stack/osquery/tree/main/osquery/events) defines the common publisher, subscriber, callback, event-factory, expiration, and event-storage contracts.
 
-## 9. Remote HTTP Transport
+Platform implementations extend that model:
 
-**Module:**
-- Remote Http
+- [Linux Events](https://github.com/flamingo-stack/osquery/tree/main/osquery/events/linux) integrates audit, BPF, inotify, udev, and syslog sources.
+- [Darwin Events](https://github.com/flamingo-stack/osquery/tree/main/osquery/events/darwin) integrates Disk Arbitration, EndpointSecurity, FSEvents, IOKit, OpenBSM, event taps, and reachability callbacks.
+- [Windows Events](https://github.com/flamingo-stack/osquery/tree/main/osquery/events/windows) integrates ETW, NTFS USN Journal, and Windows Event Log sources.
 
-Implements:
-- HTTP/HTTPS client
-- TLS handling
-- Certificate verification
-- Proxy support
-- Timeout enforcement
+### Extensions And Distributed Queries
 
-Used by:
-- Distributed querying
-- TLS logging plugins
-- Remote configuration retrieval
+[Osquery Extensions](https://github.com/flamingo-stack/osquery/tree/main/osquery/extensions) manages process-to-process extension communication, registry routing, extension discovery, SQL delegation, health monitoring, and lifecycle control.
 
----
+[Osquery Distributed](https://github.com/flamingo-stack/osquery/blob/main/osquery/distributed/distributed.h) defines request and result contracts for remote SQL work. The [Plugins Distributed](https://github.com/flamingo-stack/osquery/tree/main/plugins/distributed) module supplies the TLS-backed transport adapter.
 
-## 10. Hashing Utilities
+### Filesystem And Platform Adapters
 
-**Module:**
-- Hashing
+[Osquery Filesystem](https://github.com/flamingo-stack/osquery/tree/main/osquery/filesystem) provides portable file operations, directory traversal, path matching, metadata access, and platform-specific implementations. Linux-specific readers also support procfs, mounts, descriptors, namespaces, sockets, and memory inspection.
 
-Provides:
-- Streaming SHA256, SHA1, MD5
-- Multi-algorithm hashing in single pass
-- File and memory buffer hashing
+Platform table modules consume these shared abstractions alongside native operating-system APIs such as procfs, sysfs, netlink, WMI, Windows Registry, Core Foundation, Mach, IOKit, and POSIX interfaces.
 
-Used by:
-- File integrity tables
-- Distributed validation
-- Logging workflows
-
----
-
-# Repository Structure
-
-Top-level module directories:
-
-```text
-osquery/core
-osquery/config
-osquery/sql
-osquery/database
-osquery/events
-osquery/extensions
-osquery/distributed
-osquery/filesystem
-osquery/hashing
-osquery/remote
-plugins/
-```
-
-Each directory corresponds to one of the major architectural subsystems described above.
-
----
-
-# Core Module Documentation References
-
-Below are the primary internal module documentation entry points:
-
-| Module | Documentation |
-|--------|---------------|
-| Core Config And Flags | `osquery/core`, `osquery/config`, `plugins/config` |
-| Core Init Shutdown And Watcher | `osquery/core` |
-| SQL Core And Virtual Tables | `osquery/core/sql`, `osquery/sql` |
-| Database | `osquery/database` |
-| Logging | `osquery/core/plugins`, `plugins/logger` |
-| Eventing Core | `osquery/events` |
-| Extensions And IPC | `osquery/extensions` |
-| Distributed Querying | `osquery/distributed`, `plugins/distributed` |
-| Filesystem And Fileops | `osquery/filesystem` |
-| Hashing | `osquery/hashing` |
-| Remote HTTP | `osquery/remote` |
-
----
-
-# End-to-End Execution Summary
-
-Complete data flow:
+## Repository Structure
 
 ```mermaid
 flowchart TD
-    Config --> Scheduler
-    Scheduler --> SQLCore
-    SQLCore --> VirtualTables
-    VirtualTables --> OSData["Operating System"]
-
-    SQLCore --> DiffEngine
-    DiffEngine --> LogItem
-
-    LogItem --> Logging
-    LogItem --> Distributed
-
-    Distributed --> RemoteHTTP
-    SQLCore --> Database
-    Events --> Database
-    Database --> SQLCore
+    Root["osquery Repository"] --> Core["osquery/core"]
+    Root --> Config["osquery/config"]
+    Root --> SQL["osquery/sql"]
+    Root --> Database["osquery/database"]
+    Root --> Events["osquery/events"]
+    Root --> Tables["osquery/tables"]
+    Root --> Plugins["plugins"]
+    Root --> Libraries["libraries/cmake/source"]
+    Root --> Tools["tools"]
+    Core --> Runtime["Lifecycle and Shared Runtime"]
+    Config --> Configuration["Configuration Sources and Parsers"]
+    SQL --> VirtualTables["SQLite and Virtual Tables"]
+    Events --> Eventing["Publishers and Subscribers"]
+    Tables --> Inventory["System and Application Inventory"]
+    Plugins --> Integrations["Config, Logger, and Distributed Plugins"]
+    Libraries --> Vendored["Generated and Vendored Dependencies"]
+    Tools --> Development["Code Generation and CI"]
 ```
 
-**In short:**
+## Development And Supporting Components
 
-1. Configuration defines scheduled or distributed queries.
-2. The scheduler invokes the SQL engine.
-3. Virtual tables collect system data.
-4. Results are diffed against historical state.
-5. Structured logs are generated.
-6. Logs are written locally or sent remotely.
-7. Persistent state is stored in the database.
-8. The watchdog enforces runtime safety.
-
----
-
-# Conclusion
-
-The `flamingo-stack/osquery` repository implements a production-grade, modular telemetry engine built around:
-
-- Secure embedded SQL execution
-- Virtualized system tables
-- Pluggable architecture (config, logging, distributed, extensions)
-- Real-time event ingestion
-- Distributed orchestration
-- Strong process isolation and watchdog enforcement
-
-Its architecture cleanly separates:
-
-- Control plane (init, config, scheduler)
-- Execution engine (SQL + virtual tables)
-- Data plane (events, database)
-- Transport layer (logging, distributed, HTTP)
-- Extensibility layer (extensions and IPC)
-
-This modular design makes osquery adaptable to standalone, enterprise, and distributed fleet deployments while maintaining strong safety and performance guarantees.
+- [`plugins/logger`](https://github.com/flamingo-stack/osquery/tree/main/plugins/logger) provides filesystem-backed query and status logging.
+- [`tools/codegen`](https://github.com/flamingo-stack/osquery/tree/main/tools/codegen) generates table implementations and structured table API metadata from table specifications.
+- [`tools/ci/scripts/cve`](https://github.com/flamingo-stack/osquery/tree/main/tools/ci/scripts/cve) scans third-party library manifests for known vulnerabilities.
+- Benchmark modules under [`osquery/*/benchmarks`](https://github.com/flamingo-stack/osquery/tree/main/osquery) measure logger, SQL, and runtime behavior.
+- Generated library interfaces under [`libraries/cmake/source`](https://github.com/flamingo-stack/osquery/tree/main/libraries/cmake/source) provide target-specific C and C++ compatibility boundaries.

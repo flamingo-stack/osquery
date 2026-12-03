@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Available
+    Available --> Running: checkAndSetAsRunning
+    Running --> Denylisted: Duplicate within duration
+    Running --> Available: setAsNotRunning
+    Denylisted --> Available: Timestamp expires
+    Denylisted --> Denylisted: Duplicate request

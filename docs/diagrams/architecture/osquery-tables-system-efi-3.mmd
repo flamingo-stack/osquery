@@ -1,0 +1,16 @@
+classDiagram
+    class EFI_DEVICE_PATH_PROTOCOL {
+        +uint8_t Type
+        +uint8_t SubType
+        +uint8_t Length[2]
+    }
+    class HARDDRIVE_DEVICE_PATH {
+        +EFI_DEVICE_PATH_PROTOCOL Header
+        +uint32_t PartitionNumber
+        +uint64_t PartitionStart
+        +uint64_t PartitionSize
+        +uint8_t Signature[16]
+        +uint8_t MBRType
+        +uint8_t SignatureType
+    }
+    HARDDRIVE_DEVICE_PATH *-- EFI_DEVICE_PATH_PROTOCOL : contains header

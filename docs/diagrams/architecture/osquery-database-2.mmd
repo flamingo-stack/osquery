@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Caller as "Database Caller"
+    participant Facade as "Database Facade"
+    participant Registry as "Database Registry"
+    participant Plugin as "Active Plugin"
+    participant Store as "Storage"
+
+    Caller->>Facade: Read or write domain and key
+    Facade->>Facade: Validate domain and initialization
+    Facade->>Registry: Dispatch database action
+    Registry->>Plugin: Invoke get, put, scan, or remove
+    Plugin->>Store: Read or mutate backing data
+    Store-->>Plugin: Return value or status
+    Plugin-->>Registry: Return status
+    Registry-->>Facade: Return result
+    Facade-->>Caller: Return value or error

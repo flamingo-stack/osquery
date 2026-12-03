@@ -1,361 +1,243 @@
-# Contributing to osquery (Flamingo / OpenFrame)
+## Contributing to Osquery (Flamingo / OpenFrame)
 
-Thank you for contributing to osquery with OpenFrame! This guide covers code style, branching, commit messages, and the pull request process.
+Thank you for your interest in contributing to `flamingo-stack/osquery`. This repository is a C++ (with Python and Bash tooling) operating-system instrumentation framework that exposes host state as SQL-queryable tables, extended here with an `openframe/` integration layer that binds the OpenFrame platform's authorization and token flows into the osquery process.
+
+This document covers how to set up a development environment, the branch and pull request workflow, code style and conventions enforced by automated review, how to run and write tests, how to report a security issue, and where to find more documentation.
 
 ---
 
 ## Community First
 
-All collaboration happens on the **OpenMSP Slack community** — not GitHub Issues or GitHub Discussions.
+This repository does not use GitHub Issues or GitHub Discussions. Discussion about a change, a feature idea, or a question about the codebase belongs on the **OpenMSP Slack community**, not in an issue tracker:
 
-- 💬 **Join Slack:** [OpenMSP Community](https://join.slack.com/t/openmsp/shared_invite/zt-36bl7mx0h-3~U2nFH6nqHqoTPXMaHEHA)
-- 🌐 **OpenMSP:** [https://www.openmsp.ai/](https://www.openmsp.ai/)
+- Join: [OpenMSP Slack invite](https://join.slack.com/t/openmsp/shared_invite/zt-36bl7mx0h-3~U2nFH6nqHqoTPXMaHEHA)
+- Website: [https://www.openmsp.ai/](https://www.openmsp.ai/)
 
-Before starting significant work, please discuss your changes in the Slack community to align with the team's roadmap.
+Pull requests at [flamingo-stack/osquery/pulls](https://github.com/flamingo-stack/osquery/pulls) are the only place a change is tracked once work starts. Before starting significant work, consider discussing it on Slack first so it aligns with the project's direction.
 
 ---
 
-## Development Environment Setup
+## Setting Up a Development Environment
 
-Before contributing, make sure your environment is properly set up. See the full guides:
+Full, authoritative setup instructions live in the development docs — follow those rather than duplicating steps here:
 
-- [Local Development](./docs/development/setup/local-development.md)
-- [Environment Setup](./docs/development/setup/environment.md)
-- [Testing Guide](./docs/development/testing/README.md)
+- [Environment Setup](./docs/development/setup/environment.md) — required toolchain (C++ compiler, CMake, Git, Python 3 with `pip`), platform-specific build inputs, recommended IDE/editor configuration, and the environment variables that matter for local builds.
+- [Local Development](./docs/development/setup/local-development.md) — cloning the repository, hardware requirements, repository layout, building with CMake, the Docker-based build container (`tools/ci/Makefile`), running the shell/daemon locally, hot-reload-style iteration, and debugging guidance.
+- [Testing](./docs/development/testing/README.md) — how the test suites are organized and run.
 
 ### Hardware Requirements
 
-| Tier | RAM | CPU Cores | Disk |
-|---|---|---|---|
-| **Minimum** | 24 GB | 6 cores | 50 GB |
-| **Recommended** | 32 GB | 12 cores | 100 GB |
+Building osquery compiles a large C++ tree together with a sizeable set of vendored third-party libraries. Per the local development guide:
 
-### Quick Build Setup
+| Resource | Minimum | Recommended |
+| --- | --- | --- |
+| RAM | 24GB | 32GB |
+| CPU cores | 6 | 12 |
+| Disk | 50GB | 100GB |
+
+Insufficient RAM is the most common cause of out-of-memory failures during parallel linking of the daemon and shell binaries.
+
+### Quick Clone
 
 ```bash
 git clone https://github.com/flamingo-stack/osquery.git
 cd osquery
-
-cmake -B build -S . -G Ninja \
-  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-  -DOSQUERY_BUILD_TESTS=ON
-
-cmake --build build --target osqueryi -j$(nproc)
 ```
+
+From there, follow [Environment Setup](./docs/development/setup/environment.md) to configure your toolchain and [Local Development](./docs/development/setup/local-development.md) to produce and run a build. Before contributing, also read [Prerequisites](./docs/getting-started/prerequisites.md), [Quick Start](./docs/getting-started/quick-start.md), [Introduction](./docs/getting-started/introduction.md), and [First Steps](./docs/getting-started/first-steps.md) if you are new to the project.
+
+---
+
+## Development Workflow
+
+### Target Branch
+
+Pull requests target `master`. Both the test workflow and the release workflow are wired to `master`: the test workflow runs on every pull request against `master`, and the release workflow runs on pushes to `master` (plus a manual dispatch for tagging a release). Because a push to `master` is a release event, keep that in mind when deciding whether a change is ready to land.
+
+### Branch Naming
+
+Choose a branch name that describes the change concisely. A few prefixes are **reserved by this repository's own automation** and must not be reused for manual feature branches, since the code-graph and documentation workflows treat them specially:
+
+- `ai-fix/` — automated fix branches
+- `setup/` — hub setup branches
+- `code-documentation/` — the documentation pipeline's own output branches
+
+Outside those reserved prefixes, keep each branch scoped to one logical change, matching the "single logical change per PR" rule below.
+
+### Opening a Pull Request
+
+The pull request template (`.github/PULL_REQUEST_TEMPLATE.md`) is applied automatically when you open a PR. It asks you to confirm, before submitting:
+
+- You have read `CONTRIBUTING.md` at the repository root.
+- The code is formatted — the `format_check` target passes (or you ran `format` and re-committed the result).
+- The PR contains a single logical change.
+- The PR contains tests for the change.
+- The PR description explains the change in detail.
+- Any related work is linked in the description.
+
+### Automated Checks on a Pull Request
+
+Once opened, a pull request against `master` runs:
+
+- **OSQuery Test** — builds the macOS (x86-64 and ARM64) and Windows clients, runs the release-schema exporter's unit tests (`schema_test`), and verifies the built table schema against each platform binary. An `all-checks` job aggregates the matrix and fails the PR if any leg fails or is cancelled.
+- **Flamingo Code Review** — reviews the diff against the active rule catalog (the same conventions summarized below). Review is requested on demand (adding the `flamingo-review` label, posting a `@flamingo-review` comment, or checking the box in the bot's invitation comment); a `flamingo-review-always` label subscribes a PR to review on every push instead.
+- **Flamingo Code Documentation** — re-indexes the code graph on every push to the default branch; it does not run on documentation-only changes.
+
+### Review
+
+A PR is expected to be reviewed by a committer before merge, per the note embedded in the pull request template. CODEOWNERS for this fork are defined in `.github/CODEOWNERS`, which supersedes the upstream `CODEOWNERS` at the repository root for `.github/` paths, routing `.github/`, `.github/workflows`, and the `CODEOWNERS` file itself to the appropriate reviewing team. The root `CODEOWNERS` file inherited from upstream osquery still assigns general write access elsewhere in the tree.
+
+### Commit Messages
+
+Keep each commit scoped to the single logical change the PR template requires — do not mix an unrelated formatting pass with a functional change in the same commit. Write commit summaries as a concise, imperative description of what changed. If a commit is a formatting-only correction produced by the `format` target, say so in the message so reviewers can skip re-reading whitespace-only diffs, and keep it separate from the commit containing the logical change. Match the same tone the review checklist asks for in `Status` and `LOG(N)` text: avoid punctuation-heavy or contraction-heavy prose.
 
 ---
 
 ## Code Style and Conventions
 
-### C++ Standards
+osquery is a C++/CMake/Python/Bash codebase. The conventions below are enforced by this repository's active automated code review on every pull request; treat them as requirements, not suggestions.
 
-- Use **C++17** features where appropriate
-- Follow the existing code style in each file you modify
-- All new code must pass `clang-format` with the repository's `.clang-format` config
+### File Headers and Namespacing
 
-### Formatting
-
-osquery enforces `clang-format`. Run it before every commit:
-
-```bash
-# Format a single file
-clang-format -i path/to/your/file.cpp
-
-# Format all changed files (compared to main branch)
-git diff --name-only main | grep -E '\.(cpp|h)$' | xargs clang-format -i
-
-# Check without modifying
-clang-format --dry-run --Werror path/to/your/file.cpp
-```
-
-### Naming Conventions
-
-| Item | Convention | Example |
-|---|---|---|
-| Classes | `PascalCase` | `EventSubscriberPlugin` |
-| Methods | `camelCase` | `generateRows()` |
-| Member variables | `snake_case_` (trailing underscore) | `running_` |
-| Constants | `kPascalCase` | `kSQLOpcodes` |
-| Macros | `UPPER_SNAKE_CASE` | `DECLARE_FLAG` |
-| Namespaces | `snake_case` | `osquery` |
-| Files | `snake_case.cpp` / `snake_case.h` | `event_subscriber.cpp` |
-
-### Code Organization
-
-- Keep headers (`*.h`) as minimal as possible — forward declare where possible
-- Use the `osquery` namespace for all production code
-- Place tests in `tests/` subdirectories alongside the source
-- New virtual tables go in `osquery/tables/<category>/`
-
-### Include Order
-
-Follow this include order, with blank lines between groups:
-
-```cpp
-// 1. Standard library
-#include <memory>
-#include <string>
-#include <vector>
-
-// 2. Third-party libraries
-#include <boost/noncopyable.hpp>
-#include <gtest/gtest.h>
-
-// 3. osquery headers
-#include "osquery/core/core.h"
-#include "osquery/sql/sql.h"
-
-// 4. Local headers (same directory)
-#include "my_local_header.h"
-```
-
----
-
-## Branch Naming
-
-| Type | Pattern | Example |
-|---|---|---|
-| Feature | `feature/<short-description>` | `feature/bpf-socket-events` |
-| Bug fix | `fix/<short-description>` | `fix/config-refresh-race` |
-| OpenFrame integration | `openframe/<short-description>` | `openframe/token-refresh-retry` |
-| Documentation | `docs/<short-description>` | `docs/virtual-table-guide` |
-| Refactor | `refactor/<short-description>` | `refactor/sql-authorizer` |
-| Test | `test/<short-description>` | `test/events-integration` |
-| Release | `release/v<version>` | `release/v5.13.0` |
-
-Always branch from the latest `main`:
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b feature/my-new-feature
-```
-
----
-
-## Commit Message Format
-
-Use the following format for all commits:
-
-```text
-<type>(<scope>): <short summary>
-
-<optional body>
-
-<optional footer>
-```
-
-### Types
-
-| Type | When to Use |
-|---|---|
-| `feat` | New feature or capability |
-| `fix` | Bug fix |
-| `docs` | Documentation changes only |
-| `style` | Code formatting, no logic change |
-| `refactor` | Code refactoring without behavior change |
-| `test` | Adding or fixing tests |
-| `perf` | Performance improvement |
-| `chore` | Build, CI, tooling changes |
-| `openframe` | OpenFrame platform-specific changes |
-
-### Scopes
-
-| Scope | Area |
-|---|---|
-| `core` | Core init and runtime |
-| `sql` | SQL engine and virtual tables |
-| `config` | Configuration and packs |
-| `events` | Eventing framework |
-| `logger` | Logging and observability |
-| `db` | Database and storage |
-| `distributed` | Distributed querying |
-| `extensions` | Extension IPC |
-| `http` | Remote HTTP client |
-| `openframe` | OpenFrame auth layer |
-| `tables` | Virtual table implementations |
-
-### Examples
-
-```text
-feat(events): add BPF socket event publisher for Linux
-
-Implements a new BPF-based publisher that captures socket connect/accept
-events and exposes them via the bpf_socket_events virtual table.
-
-Closes #1234
-```
-
-```text
-fix(openframe): handle token refresh failure with exponential backoff
-
-When OpenframeTokenRefresher encounters a network error, it now retries
-with exponential backoff instead of immediately stopping the refresh loop.
-```
-
-```text
-test(config): add pack discovery query unit tests
-
-Adds unit tests for the discovery query evaluation logic in Pack::shouldPackExecute()
-covering platform, version, and shard constraints.
-```
-
----
-
-## Pull Request Process
-
-### Before Submitting
-
-- [ ] Branch is up-to-date with `main`
-- [ ] All tests pass: `cd build && ctest --output-on-failure`
-- [ ] Code is formatted: `clang-format --dry-run --Werror`
-- [ ] Copyright headers are present on new files
-- [ ] New virtual tables have integration tests in `tests/integration/tables/`
-- [ ] OpenFrame-specific changes include updated documentation
-- [ ] Discussed in OpenMSP Slack (if significant change)
-
-### PR Title
-
-Use the same format as commit messages:
-
-```text
-feat(sql): add query result caching for repeated virtual table scans
-```
-
-### PR Description Template
-
-```text
-## Summary
-<!-- What does this PR do? Why is it needed? -->
-
-## Changes
-<!-- Bullet list of changes -->
-
-## Testing
-<!-- How was this tested? Which test commands were run? -->
-
-## Platform Support
-<!-- Does this affect Linux/macOS/Windows differently? -->
-
-## Checklist
-- [ ] Tests pass (ctest)
-- [ ] clang-format applied
-- [ ] Documentation updated (if applicable)
-- [ ] Discussed in OpenMSP Slack (if significant change)
-```
-
----
-
-## Running the Test Suite
-
-```bash
-# Build with tests enabled
-cmake -S . -B build -G Ninja \
-  -DCMAKE_BUILD_TYPE=Debug \
-  -DOSQUERY_BUILD_TESTS=ON
-
-cmake --build build --parallel $(nproc)
-
-# Run all tests
-cd build && ctest --output-on-failure
-
-# Run tests in parallel
-cd build && ctest --output-on-failure --parallel $(nproc)
-
-# Run a specific test suite
-cd build && ctest -R "osquery_sql_tests" --output-on-failure
-```
-
-See the full [Testing Guide](./docs/development/testing/README.md) for details on writing unit tests, integration tests, and benchmarks.
-
----
-
-## Adding a New Virtual Table
-
-1. Define the table schema in `osquery/tables/<category>/<table_name>.table`
-2. Run the code generator:
-
-   ```bash
-   python3 tools/codegen/gentable.py osquery/tables/<category>/<table_name>.table
-   ```
-
-3. Implement the `generate()` method in `<table_name>.cpp`
-4. Register in the CMakefile for your category
-5. Add an integration test in `tests/integration/tables/<table_name>.cpp`
-6. Test locally:
-
-   ```bash
-   cmake --build build --target osqueryi
-   ./build/osquery/osqueryi
-   ```
-
----
-
-## Copyright Headers
-
-All new source files must include a copyright header:
+Every production `.cpp` and `.h` file must begin with the canonical osquery copyright and SPDX header:
 
 ```cpp
 /**
  * Copyright (c) 2014-present, The osquery authors
  *
- * This source code is licensed in accordance with the terms specified in
- * the LICENSE file found in the root directory of this source tree.
+ * This source code is licensed as defined by the LICENSE file found in the
+ * root directory of this source tree.
+ *
+ * SPDX-License-Identifier: (Apache-2.0 OR GPL-2.0-only)
  */
 ```
 
-The CI script `tools/ci/scripts/check_copyright_headers.py` enforces this on all pull requests.
+All definitions under `osquery/`, `plugins/`, `external/`, and `openframe/` must be wrapped in `namespace osquery { ... }`. This applies equally to the `openframe/` integration files — they are part of the osquery codebase and follow the same structural rules as everything under `osquery/`.
+
+### Error Handling
+
+Fallible operations return `osquery::Status`, never a thrown exception:
+
+```cpp
+Status::success();
+Status::failure("message describing the failure");
+Status(1, "message describing the failure");
+```
+
+Callers check `.ok()` before proceeding. `std::runtime_error` and other exceptions are not the pattern this codebase uses outside of constructors with no other option, inside `osquery/`, `plugins/`, `external/`, and `openframe/` alike.
+
+### Logging
+
+All diagnostic output goes through the glog-style macros from `<osquery/logger/logger.h>`:
+
+```cpp
+LOG(INFO) << "descriptive message";
+LOG(WARNING) << "descriptive message";
+LOG(ERROR) << "descriptive message";
+VLOG(1) << "verbose diagnostic detail";
+```
+
+`std::cout` and `std::cerr` are reserved for Python test utilities and CLI tooling, not for C++ production or plugin code. `Status` and `LOG(N)` messages should avoid punctuation and contractions.
+
+### Flags
+
+Command-line flags are declared with osquery's own macros, never raw gflags:
+
+```cpp
+FLAG(bool, example_flag, false, "Description of the flag");
+CLI_FLAG(string, example_cli_flag, "default", "Startup-only flag description");
+HIDDEN_FLAG(int32, example_hidden_flag, 0, "Undocumented flag description");
+```
+
+Flags declared in another translation unit are imported with `DECLARE_*` macros, and `FLAG_ALIAS` creates backward-compatible aliases. Raw `DEFINE_bool`/`DEFINE_string` from gflags must not appear in osquery source.
+
+### Plugin Registration
+
+Plugins self-register at file scope with `REGISTER_INTERNAL(ClassName, "registry-name", "plugin-name")` for core plugins, or `REGISTER_EXTERNAL(...)` for SDK extensions. Manual calls to registry APIs for self-registration are not used.
+
+### Naming and Scope
+
+- Named compile-time or file-scope constants use a leading `k` in `kPascalCase` style (for example `kMaxRecursiveGlobs`, `kDatabaseKeyPrefix`). ALL_CAPS macro-style names are not used for C++ constants.
+- File-local constants and helper functions belong in an anonymous namespace (`namespace { ... }`) or are marked `static`, to avoid symbol leakage across translation units.
+
+### Platform Guards
+
+Platform-specific code uses `#ifdef WIN32` / `#ifndef WIN32` (not `_WIN32` or `__linux__`) as the canonical Windows guard. Code should compile cleanly across the three supported platforms.
+
+### OpenFrame-Specific Behaviour
+
+New OpenFrame integration behaviour is gated at runtime on `FLAGS_openframe_mode`, not on compile-time `#ifdef` guards, so the same binary can run in standard and OpenFrame modes without separate builds.
+
+### Formatting
+
+Before committing, verify formatting compliance:
+
+1. Build the `format_check` target.
+2. If it reports issues, move the affected files to the git staging area.
+3. Build the `format` target to apply formatting.
+4. Re-commit the reformatted files.
+
+The pull request template requires this step to be completed before a PR is submitted. More detail on building these targets lives in [Local Development](./docs/development/setup/local-development.md).
+
+### Review-Quality Expectations
+
+Beyond the macro-level rules above, reviewers and the PR template specifically look for:
+
+| Area | Expectation |
+|---|---|
+| Utilities | Reuse common utilities under `osquery/utils` instead of reinventing them |
+| C++ style | Use modern C++ structures and idioms wherever possible |
+| Resource safety | No memory or file-descriptor leaks; check every early return and destructor |
+| Casting | No explicit C-style casts (for example `(int)my_var`); use `static_cast` |
+| Includes | Include only what you use — minimal includes |
+| Comments | Comments on methods, structures, and classes follow the existing patterns in the file |
+| Status/log text | `Status` and `LOG(N)` messages avoid punctuation and contractions |
+| Consistency | New code should look and feel like the surrounding codebase |
+
+> **Known deviation to avoid copying:** some existing files under `openframe/` currently throw `std::runtime_error`, define classes outside `namespace osquery`, or omit the copyright header. These are flagged by the active review rules (`OSQUERY-001`, `OSQUERY-002`, `OSQUERY-002-2`, `OSQUERY-003`, `OSQUERY-010`) as non-conformant. Do not copy these patterns into new code — follow the conventions described above instead. See [Security](./docs/development/security/README.md) for more detail on this known gap.
+
+For a map of the codebase's major components (core daemon, configuration, database layer, events, tables), see [Architecture Overview](./docs/development/architecture/README.md).
 
 ---
 
-## Security Considerations
+## Running and Writing Tests
 
-When contributing code that touches security-sensitive areas:
+Tests are colocated with the components they exercise rather than kept in a single top-level test directory — for example `osquery/core/tests/`, `osquery/config/tests/`, and `osquery/carver/tests/carver_tests.cpp`. Full detail, including how the GoogleTest suite, the Python integration tests under `tools/tests/`, and the release schema exporter's standalone unit tests are organized and run, is in [Testing](./docs/development/testing/README.md).
 
-- [ ] No secrets or credentials hardcoded
-- [ ] All SQL inputs pass through the authorizer
-- [ ] TLS peer verification is not disabled
-- [ ] Error paths do not leak sensitive information in logs
-- [ ] Thread-shared state uses proper synchronization primitives
-- [ ] New config keys have size/depth validation
+In short:
 
-See [Security Guidelines](./docs/development/security/README.md) for the full security checklist.
+- Add a `tests/` subdirectory next to the code under test, naming new files `<topic>_tests.cpp`, following the existing per-module convention.
+- New GoogleTest fixtures follow the pattern used throughout the test tree (`TEST_F` fixtures calling `platformSetup()`, `registryAndPluginInit()`, and `initDatabasePluginForTesting()`).
+- Integration tests for virtual tables live under `tests/integration/tables/` and use a `ValidationMap` keyed by column name with type validators (`NonEmptyString`, `IntType`, `NormalType`, `FileOnDisk`, etc.), a query executed with `execute_query()`, and a call to `validate_rows(data, row_map)`.
+- Every pull request is expected to contain tests for the change, per the PR template's explicit checklist item.
+- CI enforces this structurally: the `schema_test`, `build_macos`, and `build_windows` jobs (rolled up by `all-checks`) must all pass, including the schema-verification step that runs real SELECTs against the built binary.
 
-**Report security vulnerabilities** through the OpenMSP Slack — do not open public GitHub issues for security bugs.
-
----
-
-## Review Checklist for Reviewers
-
-When reviewing a PR:
-
-- [ ] Logic is correct and handles error paths
-- [ ] No secrets or credentials in source
-- [ ] SQL inputs validated (if applicable)
-- [ ] Thread safety considered for shared state
-- [ ] Platform-specific code properly guarded with `#ifdef`
-- [ ] Tests added for new functionality
-- [ ] No debug/temporary code left in
-- [ ] Commit messages follow format convention
-- [ ] Performance impact considered for hot paths (scheduler, SQL engine)
+See [Testing](./docs/development/testing/README.md) for the exact build and run commands, and [Contributing Guidelines](./docs/development/contributing/guidelines.md) for how test expectations fit into the overall review checklist.
 
 ---
 
-## Development Philosophy
+## Reporting Security Issues
 
-osquery is built around several key principles:
+Do not open a public GitHub issue, pull request, or Slack post for a security vulnerability. Report it following the process in [SECURITY.md](./SECURITY.md).
 
-1. **Portability first** — Every feature targets Linux, macOS, and Windows.
-2. **Plugin-based extensibility** — Tables, loggers, config sources, and databases are all plugins.
-3. **Security by default** — SQLite opcodes are allowlisted; file permissions are enforced.
-4. **Process isolation** — The watcher/worker model limits blast radius from buggy queries.
-5. **SQL as the interface** — All system data is accessible through standard SQL.
+For guidance on the security-relevant surfaces of this codebase itself (OpenFrame authentication/token components, the database and storage abstractions, input handling in the SQL and table layers), see [Security](./docs/development/security/README.md).
+
+---
+
+## Where to Find More Documentation
+
+The full documentation set for this repository starts at [docs/README.md](./docs/README.md). From there you can reach:
+
+- [Development](./docs/development/README.md) — the entry point for environment setup, architecture, security, testing, and contributing.
+- [Architecture Overview](./docs/development/architecture/README.md) — how the core daemon, configuration, database layer, events, and tables fit together.
+- [Contributing Guidelines](./docs/development/contributing/guidelines.md) — the detailed version of the conventions summarized above.
+- [Getting Started](./docs/getting-started/introduction.md), [Prerequisites](./docs/getting-started/prerequisites.md), [Quick Start](./docs/getting-started/quick-start.md), and [First Steps](./docs/getting-started/first-steps.md) — for anyone new to the project.
 
 ---
 
 ## Code of Conduct
 
-Be respectful, collaborative, and constructive. All contributors are expected to maintain a professional and welcoming environment in both Slack and code reviews.
+Contributors are expected to follow the project's [Code of Conduct](./CODE_OF_CONDUCT.md). Be respectful, collaborative, and constructive in both Slack and code reviews.
 
 ---
 

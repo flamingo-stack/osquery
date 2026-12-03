@@ -1,0 +1,7 @@
+flowchart LR
+    BenchmarkRunner["Google Benchmark Runner"] -->|"State iterations"| Cases["Logger Benchmark Cases"]
+    Cases -->|"Registry activation"| Registry["Logger Registry"]
+    Registry -->|"Dispatch"| Dummy["Dummy Logger Plugin"]
+    Cases -->|"Logging API calls"| Logger["Osquery Logger Core"]
+    Logger -->|"Status delivery"| Dummy
+    Cases -->|"Flag setup and cleanup"| Flags["Global Logging Flags"]

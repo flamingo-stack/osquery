@@ -1,0 +1,16 @@
+flowchart TD
+    Start["Start interface processing"] --> Init["Initialize interface hop limit to zero"]
+    Init --> Open["Open IPv6 datagram socket"]
+    Open --> SocketOk{{"Socket opened?"}}
+    SocketOk -->|"Yes"| Ioctl["Run SIOCGIFINFO_IN6"]
+    SocketOk -->|"No"| DefaultLimit["Use system default hop limit"]
+    Ioctl --> IoctlOk{{"Ioctl succeeded?"}}
+    IoctlOk -->|"Yes"| InterfaceLimit["Read nd.ndi.chlim"]
+    IoctlOk -->|"No"| DefaultLimit
+    InterfaceLimit --> LimitSet{{"Nonzero interface limit?"}}
+    LimitSet -->|"Yes"| Config["Read remaining sysctl values"]
+    LimitSet -->|"No"| DefaultLimit
+    DefaultLimit --> Config
+    Config --> Append["Append interface row"]
+    Append --> Close["Close socket when opened"]
+    Close --> Finish["Finish interface"]

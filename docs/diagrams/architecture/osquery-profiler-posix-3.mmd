@@ -1,0 +1,9 @@
+flowchart TD
+    Begin["Select resource scope"] --> Linux{{"Linux build?"}}
+    Linux -->|"Yes"| Thread["Use RUSAGE_THREAD"]
+    Linux -->|"No"| Self["Use RUSAGE_SELF"]
+    Thread --> Snapshot["Call getrusage"]
+    Self --> Snapshot
+    Snapshot --> Result{{"Call succeeds?"}}
+    Result -->|"Yes"| Store["Store rusage snapshot"]
+    Result -->|"No"| Error["Return FatalError"]

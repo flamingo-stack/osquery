@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant Caller as "osquery Consumer"
+    participant Parser as "Windows Shell Item Utility"
+    participant Result as "Decoded Result"
+    Caller->>Parser: Provide serialized Shell Item bytes
+    Parser->>Parser: Read variant-specific fields
+    Parser->>Parser: Normalize strings, identifiers, or GUID byte order
+    Parser-->>Caller: Return structured data or decoded text
+    Caller->>Result: Use value in a higher-level operation

@@ -1,0 +1,8 @@
+flowchart TD
+    QueryEngine["Query Engine"] --> ResultType{{"Differential Or Snapshot?"}}
+    ResultType -->|"Differential"| DifferentialPath["logString()"]
+    ResultType -->|"Snapshot"| SnapshotPath["logSnapshot()"]
+    DifferentialPath --> FileWriter["logStringToFile()"]
+    SnapshotPath --> FileWriter
+    FileWriter --> Filesystem["Filesystem Output"]
+    FileWriter --> ResultStatus["Return Status"]

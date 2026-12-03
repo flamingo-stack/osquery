@@ -1,0 +1,11 @@
+flowchart LR
+    Consumer["Augeas Consumer"] --> Wrapper["Generated GNUlib Wrapper"]
+    Wrapper --> IncludeNext["include_next Native Header"]
+    Wrapper --> FeatureTests["Generated Feature Tests"]
+    FeatureTests --> NativeAlias["Native Declaration or Alias"]
+    FeatureTests --> Replacement["Replacement Declaration"]
+    FeatureTests --> TypeOverride["Platform Type Override"]
+    IncludeNext --> Platform["Compiler Platform Headers"]
+    NativeAlias --> Consumer
+    Replacement --> Consumer
+    TypeOverride --> Consumer

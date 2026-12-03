@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Uninitialized
+    Uninitialized --> Ready: "Version check and setup"
+    Ready --> Configured: "Open handle and set parameters"
+    Configured --> Processing: "Write or transform data"
+    Processing --> Processing: "Continue operation"
+    Processing --> Completed: "Read result or verify tag"
+    Completed --> Released: "Close or release object"
+    Configured --> Released: "Abort and release"
+    Released --> [*]

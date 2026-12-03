@@ -1,0 +1,7 @@
+flowchart LR
+    StdlibCall["Standard-library call"] --> StdlibWrapper["Generated stdlib.h"]
+    StdlibWrapper --> NativeStdlibApi["Native stdlib API"]
+    StdlibWrapper --> GnulibReplacement["Optional Gnulib replacement"]
+    StdlibWrapper --> PortabilityWarning["Optional POSIX warning"]
+    NativeStdlibApi --> Result["Return value or allocated resource"]
+    GnulibReplacement --> Result

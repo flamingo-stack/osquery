@@ -1,0 +1,12 @@
+flowchart TD
+    Caller["Osquery caller"] --> Request["HTTP_Request"]
+    Caller --> Options["Client Options"]
+    Request --> Uri["osquery::Uri"]
+    Request --> Client["http::Client"]
+    Options --> Client
+    Client --> Resolver["Boost.Asio resolver"]
+    Client --> Socket["TCP socket"]
+    Client --> TLS["Optional OpenSSL TLS stream"]
+    Client --> Beast["Boost.Beast HTTP messages"]
+    Beast --> Response["HTTP_Response"]
+    Response --> Caller

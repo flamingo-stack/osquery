@@ -1,0 +1,11 @@
+flowchart TD
+    Spec[".table specification"] --> Parse["Python AST parsing"]
+    Parse --> State["TableState singleton"]
+    State --> Model["Column, DataType, and ForeignKey model"]
+    Model --> Validate["Validation and option normalization"]
+    Validate --> Templates["C++ templates"]
+    Templates --> Cpp["Generated C++ table files"]
+    Parse --> Api["genapi table extraction"]
+    Api --> Encoder["Encoder and NoIndent serialization"]
+    Encoder --> Json["Versioned or standard API JSON"]
+    Json --> Diff["Optional API diff"]

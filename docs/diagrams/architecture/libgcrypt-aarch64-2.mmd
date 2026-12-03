@@ -1,0 +1,7 @@
+flowchart LR
+    Build["Aarch64 build"] --> Include["Include gcrypt.h"]
+    Include --> Platform["Select platform headers"]
+    Platform --> Types["Declare ABI types and handles"]
+    Types --> Constants["Expose algorithm and control constants"]
+    Constants --> Calls["Compile calls against Libgcrypt"]
+    Calls --> Runtime["Resolve symbols in linked library"]

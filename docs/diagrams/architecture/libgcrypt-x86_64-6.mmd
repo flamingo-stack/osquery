@@ -1,0 +1,9 @@
+flowchart TD
+    Open["gcry_cipher_open"] --> Configure["Set key, IV, or counter"]
+    Configure --> Input["Plaintext or ciphertext"]
+    Input --> Transform["Encrypt or decrypt"]
+    Transform --> Aead{{"AEAD mode?"}}
+    Aead -->|"No"| Output["Ciphertext or plaintext"]
+    Aead -->|"Yes"| Auth["Authenticate data and get or check tag"]
+    Auth --> Output
+    Output --> Close["gcry_cipher_close"]

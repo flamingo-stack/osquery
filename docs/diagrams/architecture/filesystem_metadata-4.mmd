@@ -1,0 +1,6 @@
+flowchart LR
+    TypeRequest["Request ino_t"] --> NativeType["Use native ino_t"]
+    TypeRequest --> ReplacementCheck{"Replacement enabled?"}
+    ReplacementCheck -->|"No"| NativeType
+    ReplacementCheck -->|"Yes"| RplType["Define rpl_ino_t"]
+    RplType --> Redirect["Redirect ino_t to replacement type"]

@@ -1,0 +1,9 @@
+flowchart LR
+    FileConstraint["path or directory constraint"] --> Expand["Expand equality and LIKE patterns"]
+    Expand --> Enumerate["Read selected paths or directory children"]
+    Enumerate --> Inspect["Inspect platform metadata"]
+    Inspect --> FileResult["Return file rows"]
+    ClockInput["Current Unix time"] --> Utc["UTC conversion"]
+    ClockInput --> Local["Local timezone conversion"]
+    Utc --> TimeResult["Return one time row"]
+    Local --> TimeResult

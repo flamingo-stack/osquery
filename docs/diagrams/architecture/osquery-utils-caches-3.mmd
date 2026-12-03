@@ -1,0 +1,5 @@
+flowchart LR
+    New["New or accessed key"] --> Front["Queue front"]
+    Front --> Middle["Older entries"]
+    Middle --> Back["Queue back"]
+    Back --> Remove["Evict when capacity is exceeded"]

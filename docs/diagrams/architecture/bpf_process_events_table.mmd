@@ -1,0 +1,6 @@
+flowchart LR
+    Events["Linux event batch"] --> Add["addEvents(EventList)"]
+    Add --> State["Private table state"]
+    Query["SQL query"] --> Generate["generate(QueryContext)"]
+    State --> Generate
+    Generate --> Rows["TableRows"]

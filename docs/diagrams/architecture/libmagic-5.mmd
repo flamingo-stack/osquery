@@ -1,0 +1,6 @@
+flowchart TD
+    Call["Invoke inspection function"] --> ResultCheck{{"Result available?"}}
+    ResultCheck -->|"Yes"| Consume["Consume constant result string"]
+    ResultCheck -->|"No"| ErrorText["Read magic_error(context)"]
+    ErrorText --> ErrorNumber["Read magic_errno(context)"]
+    ErrorNumber --> Recover["Handle failure or report it"]

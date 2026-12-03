@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller as "Augeas Caller"
+    participant File as "augl_parse_file"
+    participant Lexer as "Reentrant Lexer"
+    participant Parser as "Bison Parser"
+    participant Terms as "Term Builder"
+
+    Caller->>File: Parse filename
+    File->>Lexer: Open file and initialize scanner
+    File->>Parser: Call augl_parse
+    Parser->>Lexer: Request next token
+    Lexer-->>Parser: Return token, value, and location
+    Parser->>Terms: Reduce grammar rule
+    Terms-->>Parser: Return term, type, or tree
+    Parser-->>File: Return parse status
+    File->>Lexer: Close stream and destroy scanner
+    File-->>Caller: Return term or error

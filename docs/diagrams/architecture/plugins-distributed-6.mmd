@@ -1,0 +1,9 @@
+flowchart TD
+    Configure["Configure TLS endpoints and attempt limit"] --> Initialize["Initialize TLSDistributedPlugin"]
+    Initialize --> Register["Resolve registered distributed tls plugin"]
+    Register --> Retrieve["Retrieve pending queries"]
+    Retrieve --> Execute["Distributed query layer executes queries"]
+    Execute --> Encode["Encode query results as JSON"]
+    Encode --> Validate["Validate result JSON"]
+    Validate --> Submit["Submit results over TLS or HTTPS"]
+    Submit --> Complete["Return transport status"]

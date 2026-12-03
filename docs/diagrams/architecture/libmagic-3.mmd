@@ -1,0 +1,10 @@
+flowchart LR
+    Start["Input selection"] --> File["magic_file(path)"]
+    Start --> Fd["magic_descriptor(fd)"]
+    Start --> Mem["magic_buffer(data, size)"]
+    File --> Match["Apply enabled checks"]
+    Fd --> Match
+    Mem --> Match
+    Match --> Format["Format requested result"]
+    Format --> Text["Description, MIME type, encoding, or extension"]
+    Match --> Failure["Failure or diagnostic state"]

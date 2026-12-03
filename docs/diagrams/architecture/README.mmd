@@ -1,27 +1,22 @@
-flowchart TD
-    Config["Core Config And Flags"] --> Scheduler["Scheduler"]
-    Scheduler --> SQLCore["SQL Core And Virtual Tables"]
-
-    SQLCore --> SQLite["Embedded SQLite"]
-    SQLite --> VTables["Virtual Tables"]
-    VTables --> TablePlugins["Table Plugins / Extensions"]
-
-    SQLCore --> DiffEngine["Diff Engine"]
-    DiffEngine --> LogItem["QueryLogItem"]
-
-    LogItem --> Logging["Logging Module"]
-    LogItem --> Distributed["Distributed Querying"]
-
-    Distributed --> RemoteHTTP["Remote HTTP"]
-
-    SQLCore --> Database["Database"]
-
-    Eventing["Eventing Core"] --> Database
-    Eventing --> SQLCore
-
-    Extensions["Extensions And IPC"] --> TablePlugins
-    Extensions --> Config
-    Extensions --> Logging
-
-    Watcher["Init Shutdown And Watcher"] --> Scheduler
-    Watcher --> Extensions
+flowchart LR
+    Start["Process Initialization"] --> Config["Configuration Manager"]
+    Config --> Flags["Runtime Flags and Plugins"]
+    Config --> Schedule["Scheduled Queries"]
+    Config --> Events["Event Factory"]
+    Config --> Logger["Logger Plugins"]
+    Schedule --> SQL["SQLite SQL Engine"]
+    Shell["Interactive Shell"] --> SQL
+    Extensions["Extension Processes"] --> Registry["Plugin and Registry Layer"]
+    Registry --> SQL
+    SQL --> Tables["Virtual Table Plugins"]
+    Tables --> Platform["Platform Adapters"]
+    Platform --> Sources["Operating-System Sources"]
+    Events --> Publishers["Event Publishers"]
+    Publishers --> Subscribers["Event Subscribers"]
+    Subscribers --> EventRows["Event Table Rows"]
+    EventRows --> SQL
+    SQL --> Results["Query Results"]
+    Results --> Database["Database Layer"]
+    Results --> Logger
+    Results --> Distributed["Distributed Query Layer"]
+    Distributed --> Remote["Remote Distributed Service"]

@@ -1,0 +1,11 @@
+flowchart TD
+    Query["SQL Query"] --> Planner["osquery QueryContext"]
+    Planner --> FileTable["file table generator"]
+    Planner --> TimeTable["time table generator"]
+    FileTable --> Constraints["path and directory constraints"]
+    Constraints --> Filesystem["Filesystem and platform APIs"]
+    Filesystem --> FileRows["Filesystem metadata rows"]
+    TimeTable --> Clock["System clock and timezone APIs"]
+    Clock --> TimeRow["Normalized time row"]
+    FileRows --> Results["Query results"]
+    TimeRow --> Results

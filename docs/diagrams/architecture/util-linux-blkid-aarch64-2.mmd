@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Consumer
+    participant Probe as "blkid Probe"
+    participant Device as "Block Device"
+    Consumer->>Probe: Create probe
+    Consumer->>Probe: Set device or filename
+    Consumer->>Probe: Configure superblocks, topology, or partitions
+    Probe->>Device: Read device metadata
+    Device-->>Probe: Return signatures and structures
+    Consumer->>Probe: Execute probe operation
+    Probe-->>Consumer: Return status and NAME=value results
+    Consumer->>Probe: Read values or partition objects
+    Consumer->>Probe: Free probe

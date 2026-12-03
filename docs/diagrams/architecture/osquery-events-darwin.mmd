@@ -1,0 +1,20 @@
+flowchart TD
+    Config["Event configuration"] --> Registry["Event publisher registry"]
+    Registry --> Publishers["Darwin event publishers"]
+    Publishers --> Native["macOS notification APIs"]
+    Native --> Contexts["Event contexts"]
+    Contexts --> Matching["Subscription matching"]
+    Matching --> Subscribers["Event subscribers"]
+    Subscribers --> Tables["Darwin event tables"]
+
+    subgraph publisher_set["Darwin Publisher Set"]
+        Disk["Disk Arbitration"]
+        Endpoint["EndpointSecurity"]
+        Files["FSEvents"]
+        Device["IOKit"]
+        Audit["OpenBSM auditpipe"]
+        Taps["Event taps"]
+        Network["SCNetwork reachability"]
+    end
+
+    Publishers --> publisher_set

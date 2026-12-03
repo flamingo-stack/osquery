@@ -1,10 +1,18 @@
 flowchart TD
-    Init["Initializer"] --> RoleCheck["Determine Role"]
-    RoleCheck --> WatcherProc["Watcher Process"]
-    RoleCheck --> WorkerProc["Worker Process"]
-
-    WatcherProc --> WorkerProc
-    WorkerProc --> Config
-    WorkerProc --> SQL
-    WorkerProc --> Events
-    WorkerProc --> Logging
+    Root["osquery Repository"] --> Core["osquery/core"]
+    Root --> Config["osquery/config"]
+    Root --> SQL["osquery/sql"]
+    Root --> Database["osquery/database"]
+    Root --> Events["osquery/events"]
+    Root --> Tables["osquery/tables"]
+    Root --> Plugins["plugins"]
+    Root --> Libraries["libraries/cmake/source"]
+    Root --> Tools["tools"]
+    Core --> Runtime["Lifecycle and Shared Runtime"]
+    Config --> Configuration["Configuration Sources and Parsers"]
+    SQL --> VirtualTables["SQLite and Virtual Tables"]
+    Events --> Eventing["Publishers and Subscribers"]
+    Tables --> Inventory["System and Application Inventory"]
+    Plugins --> Integrations["Config, Logger, and Distributed Plugins"]
+    Libraries --> Vendored["Generated and Vendored Dependencies"]
+    Tools --> Development["Code Generation and CI"]

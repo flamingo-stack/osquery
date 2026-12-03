@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Client as "SQL Client"
+    participant Table as "Table Generator"
+    participant Native as "Windows API Or File Store"
+    participant Convert as "Normalization Helpers"
+
+    Client->>Table: Submit constrained query
+    Table->>Table: Inspect QueryContext
+    Table->>Native: Enumerate or query Windows state
+    Native-->>Table: Native structures, handles, or records
+    Table->>Convert: Convert strings, timestamps, flags, and identifiers
+    Convert-->>Table: Osquery-compatible values
+    Table-->>Client: Return rows

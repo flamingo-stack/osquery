@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Consumer as "Augeas consumer"
+    participant Header as "Generated time.h"
+    participant Native as "Native system header"
+    participant Config as "Gnulib configuration"
+    Consumer->>Header: Include time declarations
+    Header->>Config: Read feature and guard macros
+    Header->>Native: include_next time.h
+    Native-->>Header: Provide native types and declarations
+    Header->>Header: Evaluate fallback and diagnostic blocks
+    Header-->>Consumer: Expose compatible time surface

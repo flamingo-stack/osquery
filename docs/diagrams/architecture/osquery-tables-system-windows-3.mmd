@@ -1,0 +1,23 @@
+flowchart LR
+    Registry["Registry Service"] --> Shims["AppCompat Shims"]
+    Registry --> Shimcache["Shimcache"]
+    Registry --> Crashes["Windows Crashes"]
+    Registry --> Certificates["Certificate Store Context"]
+
+    WindowsTime["Windows Time Conversion"] --> Certificates
+    WindowsTime --> Prefetch["Prefetch"]
+    WindowsTime --> Processes["Processes"]
+    WindowsStrings["Windows String Conversion"] --> Authenticode["Authenticode"]
+    WindowsStrings --> Dns["DNS Cache"]
+    WindowsStrings --> Search["Windows Search"]
+
+    Users["Users And Groups Helpers"] --> Certificates
+    Users --> Processes
+    Filesystem["Filesystem Helpers"] --> Authenticode
+    Filesystem --> Prefetch
+    Filesystem --> Winget["WinGet Packages"]
+
+    Tables["osquery Core Tables API"] --> Registry
+    Tables --> Processes
+    Tables --> Search
+    Tables --> Updates["Windows Update History"]

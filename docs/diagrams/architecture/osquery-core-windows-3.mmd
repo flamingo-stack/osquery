@@ -1,0 +1,14 @@
+flowchart TD
+    Start["Consumer supplies WMI query"] --> Create["Create WmiRequest"]
+    Create --> Check{{"Construction succeeded?"}}
+    Check -->|"No"| Error["Handle ConstructionError"]
+    Check -->|"Yes"| Enumerate["Enumerate WMI objects"]
+    Enumerate --> Store["Store WmiResultItem objects"]
+    Store --> Read["Read named property"]
+    Read --> Convert["Convert VARIANT to C++ value"]
+    Convert --> Status{{"Status succeeded?"}}
+    Status -->|"No"| PropertyError["Handle conversion or query error"]
+    Status -->|"Yes"| Return["Use typed value"]
+    Return --> Cleanup["Release COM interfaces"]
+    Error --> Cleanup
+    PropertyError --> Cleanup

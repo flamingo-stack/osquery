@@ -1,0 +1,11 @@
+flowchart TD
+    Request["File and algorithm mask"] --> Check["Inspect algorithm bits"]
+    Check --> Md5{{"MD5 requested?"}}
+    Check --> Sha1{{"SHA-1 requested?"}}
+    Check --> Sha256{{"SHA-256 requested?"}}
+    Md5 -->|"yes"| Md5State["Update MD5 context"]
+    Sha1 -->|"yes"| Sha1State["Update SHA-1 context"]
+    Sha256 -->|"yes"| Sha256State["Update SHA-256 context"]
+    Md5State --> Result["Populate MultiHashes"]
+    Sha1State --> Result
+    Sha256State --> Result

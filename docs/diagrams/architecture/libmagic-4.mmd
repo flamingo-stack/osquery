@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Client as Caller
+    participant Session as Libmagic Context
+    participant Database as Magic Rules
+    Client->>Session: magic_open(flags)
+    Client->>Session: magic_setflags or magic_setparam
+    Client->>Session: magic_load(path)
+    Session->>Database: Read and prepare rules
+    Database-->>Session: Loaded rule set
+    Session-->>Client: Success or diagnostic state
+    Client->>Session: magic_buffer, magic_file, or magic_descriptor
+    Session->>Database: Match enabled tests
+    Database-->>Session: Matching classification
+    Session-->>Client: Result string
+    Client->>Session: magic_close()

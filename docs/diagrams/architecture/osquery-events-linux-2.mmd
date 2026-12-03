@@ -1,0 +1,8 @@
+flowchart TD
+    Raw["Native Linux record"] --> Validate["Validate and normalize"]
+    Validate --> Queue["Thread-safe input queue"]
+    Queue --> Parse["Parse or decode fields"]
+    Parse --> Correlate["Correlate related records"]
+    Correlate --> Context["Create event context"]
+    Context --> Match["Apply subscription matching"]
+    Match --> Fire["Publish to subscribers"]

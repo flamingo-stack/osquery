@@ -1,0 +1,10 @@
+flowchart LR
+    UserRow["User row"] --> UserFields{{"Has uid and directory?"}}
+    UserFields -->|"No"| SkipUser["Skip user"]
+    UserFields -->|"Yes"| StandardPaths["Vscode paths"]
+    UserFields -->|"Yes"| InsidersPaths["Vscode Insiders paths"]
+    StandardPaths --> Inventory["extensions/extensions.json"]
+    InsidersPaths --> Inventory
+    Inventory --> Exists{{"File exists?"}}
+    Exists -->|"No"| SkipPath["Skip path"]
+    Exists -->|"Yes"| Read["Read inventory"]

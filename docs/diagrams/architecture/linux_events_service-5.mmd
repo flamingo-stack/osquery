@@ -1,0 +1,14 @@
+flowchart TD
+    State["Caller Provides Augeas State"] --> Open["Open Filename From State"]
+    Open -->|"Failure"| InitError["Return Minus One"]
+    Open -->|"Success"| Create["Create Reentrant Scanner"]
+    Create -->|"Failure"| CloseOnError["Close File And Return Minus One"]
+    Create --> Configure["Attach State And Input Stream"]
+    Configure --> Scan["Scan Source Text"]
+    Scan --> Token["Return Parser Token"]
+    Token --> Scan
+    Scan -->|"Normal End Of File"| Close["Close Input Stream"]
+    Scan -->|"Malformed Comment"| Report["Report Syntax Error"]
+    Report --> Close
+    Close --> Destroy["Destroy Scanner Runtime"]
+    Destroy --> Complete["Lexer Lifecycle Complete"]

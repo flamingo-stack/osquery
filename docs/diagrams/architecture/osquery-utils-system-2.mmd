@@ -1,0 +1,10 @@
+flowchart LR
+    Start["Request host identity"] --> Hostname["Call gethostname"]
+    Hostname --> Trim["Trim hostname text"]
+    Trim --> Fqdn["Call getaddrinfo with canonical-name flag"]
+    Fqdn --> Decision{{"Canonical name available?"}}
+    Decision -->|"Yes"| Canonical["Use canonical name"]
+    Decision -->|"No"| Original["Keep hostname"]
+    Canonical --> Release["Release resolver result"]
+    Original --> Release
+    Release --> Return["Return host identity"]

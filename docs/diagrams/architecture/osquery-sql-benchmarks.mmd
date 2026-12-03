@@ -1,0 +1,9 @@
+flowchart LR
+    GoogleBenchmark["Google Benchmark"] --> BenchmarkCases["SQL Benchmark Cases"]
+    BenchmarkCases --> TableRegistry["Table Registry"]
+    TableRegistry --> TablePlugins["Synthetic Table Plugins"]
+    BenchmarkCases --> SQLiteManager["SQLite Database Manager"]
+    SQLiteManager --> VirtualTable["Virtual Table Attachment"]
+    VirtualTable --> SQLExecution["SQL Query Execution"]
+    SQLExecution --> TablePlugins
+    SQLExecution --> Results["Query Results"]

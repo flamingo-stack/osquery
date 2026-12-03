@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Start Native Inspection"] --> Resolve["Resolve Native Routine"]
+    Resolve --> BuildName["Build UNICODE_STRING"]
+    BuildName --> BuildAttrs["Build OBJECT_ATTRIBUTES"]
+    BuildAttrs --> Open["Open Directory Or Link"]
+    Open --> CheckOpen{{"Open Succeeded?"}}
+    CheckOpen -->|"No"| Report["Report Or Handle NTSTATUS"]
+    CheckOpen -->|"Yes"| Query["Query Native Information"]
+    Query --> Validate["Validate Returned Length"]
+    Validate --> Interpret["Interpret Declared Record"]
+    Interpret --> Close["Close Handle"]
+    Close --> Finish["Finish Inspection"]

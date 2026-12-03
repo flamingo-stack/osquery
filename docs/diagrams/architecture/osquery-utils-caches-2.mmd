@@ -1,0 +1,14 @@
+flowchart TD
+    Start["Caller supplies key"] --> Operation{"Operation type?"}
+    Operation -->|"insert"| Insert["Store or replace value"]
+    Operation -->|"get"| Lookup["Search map"]
+    Operation -->|"has"| Membership["Check map membership"]
+    Insert --> Promote["Move key to queue front"]
+    Promote --> Capacity["Compare size with capacity"]
+    Capacity -->|"Within capacity"| ReturnInsert["Return const value pointer"]
+    Capacity -->|"Over capacity"| Evict["Remove queue back entry"]
+    Evict --> ReturnInsert
+    Lookup -->|"Found"| Refresh["Promote key to queue front"]
+    Refresh --> ReturnGet["Return const value pointer"]
+    Lookup -->|"Not found"| Miss["Return nullptr"]
+    Membership --> Bool["Return boolean without reordering"]

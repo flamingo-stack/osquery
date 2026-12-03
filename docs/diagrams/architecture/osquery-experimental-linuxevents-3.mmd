@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Constructed
+    Constructed --> Running: start()
+    Running --> Running: addEvents(EventList)
+    Running --> Stopped: stop()
+    Stopped --> [*]

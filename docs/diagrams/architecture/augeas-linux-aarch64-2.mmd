@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller
+    participant ParserFile as "augl_parse_file"
+    participant Scanner as "Flex scanner"
+    participant Parser as "Bison parser"
+    participant AST as "Term constructors"
+
+    Caller->>ParserFile: Parse a lens file
+    ParserFile->>Scanner: Open file and initialize scanner state
+    ParserFile->>Parser: Invoke augl_parse
+    Parser->>Scanner: Request next token
+    Scanner-->>Parser: Token, semantic value, and location
+    Parser->>AST: Reduce grammar production
+    AST-->>Parser: Construct term or value
+    Parser-->>ParserFile: Return parse status and term tree
+    ParserFile->>Scanner: Close input and destroy scanner
+    ParserFile-->>Caller: Return success or diagnostic

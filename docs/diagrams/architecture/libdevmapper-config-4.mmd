@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Caller
+    participant Config as Libdevmapper Config
+    participant Source as File Or Device
+    participant Validator
+    Caller->>Config: config_open(source, filename, keep_open)
+    Config->>Source: Read configuration data
+    Source-->>Config: Parsed dm_config_tree
+    Caller->>Config: merge_config_tree(...)
+    Caller->>Validator: config_def_check(handle)
+    Validator-->>Caller: Validation status
+    Caller->>Config: find_config_tree_* lookup
+    Config-->>Caller: Effective typed value
+    Caller->>Config: config_destroy(tree)

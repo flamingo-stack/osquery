@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Audit as OpenBSM Audit
+    participant Subscriber as Process Subscriber
+    participant Map as PID Map
+    participant Stream as Event Stream
+    Audit->>Subscriber: Successful fork record
+    Subscriber->>Map: Store child PID and parent PID
+    Audit->>Subscriber: Execution record for child
+    Subscriber->>Map: Look up parent PID
+    Subscriber->>Stream: Add execution row with parent
+    Audit->>Subscriber: Exit record
+    Subscriber->>Map: Erase exiting PID

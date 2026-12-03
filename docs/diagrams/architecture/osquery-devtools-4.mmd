@@ -1,0 +1,16 @@
+flowchart LR
+    Row["SQLite or extension row"] --> Callback["shell_callback"]
+    Callback --> Mode{"Output mode?"}
+    Mode --> Pretty["Buffer QueryData"]
+    Mode --> Line["Print named values"]
+    Mode --> Column["Calculate widths and align"]
+    Mode --> List["Join fields with separator"]
+    Mode --> Csv["Quote CSV fields"]
+    Pretty --> Json["Pretty or compact JSON"]
+    Pretty --> Text["Aligned osquery text"]
+    Line --> Out["Output stream"]
+    Column --> Out
+    List --> Out
+    Csv --> Out
+    Json --> Out
+    Text --> Out

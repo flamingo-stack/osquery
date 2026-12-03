@@ -1,0 +1,9 @@
+flowchart TD
+    Capture["Capture native journal data"] --> Decode["Decode fields and reason bits"]
+    Decode --> Expand["Expand compound reasons"]
+    Expand --> Queue["Queue typed records"]
+    Queue --> Acquire["Publisher acquires records"]
+    Acquire --> Identify["Resolve volume and file identity"]
+    Identify --> Rename["Merge rename halves"]
+    Rename --> Filter["Apply subscription interest"]
+    Filter --> Publish["Publish event batch"]

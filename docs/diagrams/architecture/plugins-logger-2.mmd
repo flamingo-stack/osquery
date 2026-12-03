@@ -1,0 +1,5 @@
+flowchart TD
+    Construct["Construct FilesystemLoggerPlugin"] --> Allocate["Create Private Implementation State"]
+    Allocate --> Operate["Run Logger Lifecycle And Writes"]
+    Operate --> Destroy["Destroy Plugin"]
+    Destroy --> Release["Release Unique Implementation State"]

@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant API as Windows Event Log API
+    participant Callback as Callback dispatcher
+    participant Subscription as EvtSubscription
+    participant Service as Parser service
+    API->>Callback: Event notification
+    Callback->>Subscription: Dispatch event handle
+    Subscription->>Subscription: processEvent(event)
+    Subscription-->>Service: Collected XML event text
+    Service->>Service: Buffer events by channel

@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Created
+    Created --> LoggerSelected: Set logger_plugin to none
+    LoggerSelected --> TestInitialized: initTesting
+    TestInitialized --> LoggingInitialized: InitGoogleLogging
+    LoggingInitialized --> BenchmarkInitialized: benchmark Initialize
+    BenchmarkInitialized --> Running: Run specified benchmarks
+    Running --> Completed: Benchmarks finish
+    Completed --> [*]

@@ -1,0 +1,7 @@
+flowchart TD
+    DiskEvent["Disk Arbitration Event"] --> Filter["Exclude Physical Disks"]
+    Filter --> Fields["Copy Disk And Volume Fields"]
+    Fields --> AddCheck{"Action Is Add?"}
+    AddCheck -->|"Yes"| Convert["Try Disk Appearance Time Conversion"]
+    AddCheck -->|"No"| Emit["Add Event Row"]
+    Convert --> Emit

@@ -1,0 +1,8 @@
+flowchart TD
+    Start["Start Channel Setup"] --> CreateTicket["Create Channel Ticket"]
+    CreateTicket --> SelectParent["Select Parent Endpoints"]
+    SelectParent --> CreateParent["Create Parent Channel"]
+    CreateParent --> SelectChild["Select Worker Endpoints"]
+    SelectChild --> CreateChild["Create Child Channel"]
+    CreateChild --> Active["Channels Own Transferred Descriptors"]
+    Active --> Shutdown["Ticket Destruction Cleans Unused Descriptors"]

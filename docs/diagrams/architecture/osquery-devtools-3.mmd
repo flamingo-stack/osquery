@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant User as "User or script"
+    participant Shell as "Osquery Devtools"
+    participant DB as "Local SQLite database"
+    participant Ext as "Extension socket"
+    participant Render as "Result renderer"
+    User->>Shell: "Submit SQL"
+    alt Local mode
+        Shell->>DB: "Prepare and step statements"
+        DB-->>Shell: "Rows and column metadata"
+    else Connected mode
+        Shell->>Ext: "query SQL"
+        Ext-->>Shell: "Query rows"
+        Shell->>Ext: "getQueryColumns SQL"
+        Ext-->>Shell: "Column order"
+    end
+    Shell->>Render: "Invoke shell_callback"
+    Render-->>User: "Formatted result or error"

@@ -1,0 +1,8 @@
+flowchart LR
+    LastQuery["Historical Login Query"] --> Wtmp["WTMPX Enumeration"]
+    Wtmp --> LastFilter["User and Dead Process Filter"]
+    LastFilter --> LastRows["Historical Session Rows"]
+    CurrentQuery["Current Login Query"] --> Lock["utmpx Enumeration Mutex"]
+    Lock --> Utmp["UTMPX Enumeration"]
+    Utmp --> InitFilter["Skip PID 1"]
+    InitFilter --> CurrentRows["Current Session Rows"]

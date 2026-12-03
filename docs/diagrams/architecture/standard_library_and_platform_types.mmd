@@ -1,0 +1,8 @@
+flowchart TD
+    Build["Augeas GNUlib Linux x86_64 Build"] --> Headers["Generated Compatibility Headers"]
+    Headers --> Stdlib["Generated stdlib.h"]
+    Headers --> SysTypes["Generated sys/types.h"]
+    Stdlib --> Random["random_data Capability"]
+    SysTypes --> Inode["rpl_ino_t Capability"]
+    Stdlib --> NativeStdlib["Platform stdlib.h"]
+    SysTypes --> NativeTypes["Platform sys/types.h"]

@@ -1,0 +1,10 @@
+flowchart LR
+    Caller["Instrumented Operation"] --> Profiler["CodeProfiler Scope"]
+    Profiler --> Start["Start rusage and steady clock"]
+    Profiler --> Finish["End rusage and steady clock"]
+    Start --> Diff["Difference Calculation"]
+    Finish --> Diff
+    Diff --> Monitor["Numeric Monitoring"]
+    Diff --> Logger["Osquery Logger"]
+    Resource["POSIX Resource APIs"] --> Start
+    Resource --> Finish

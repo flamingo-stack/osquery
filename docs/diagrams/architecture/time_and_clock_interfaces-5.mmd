@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Consumer as C or C++ consumer
+    participant Wrapper as Generated time wrapper
+    participant Native as Platform C library
+    participant OS as Operating system
+    Consumer->>Wrapper: Include time.h or sys/time.h
+    Wrapper->>Native: Delegate with include_next
+    Native-->>Wrapper: Provide platform declarations
+    Wrapper->>Wrapper: Apply configured type and alias checks
+    Wrapper-->>Consumer: Expose portable declarations
+    Consumer->>OS: Invoke selected time API
+    OS-->>Consumer: Return timeval, timespec, tm, or time_t data

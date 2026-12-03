@@ -1,0 +1,8 @@
+flowchart TD
+    Include["Consumer includes a filesystem header"] --> NeedCheck{"Special __need request?"}
+    NeedCheck -->|"Yes"| Forward["Forward to the native header"]
+    NeedCheck -->|"No"| Guard["Enter generated include guard"]
+    Guard --> Native["include_next native header"]
+    Native --> Definitions["Add Gnulib types, declarations, and macros"]
+    Definitions --> Ready["Expose portable filesystem metadata interface"]
+    Forward --> Ready

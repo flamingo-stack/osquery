@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Consumer as Consumer Code
+    participant Wrapper as sys/stat.h Wrapper
+    participant Native as Native libc
+    participant Replacement as Gnulib Replacement
+    Consumer->>Wrapper: Include stat declarations
+    Wrapper->>Native: Include native sys/stat.h
+    Wrapper-->>Consumer: Expose struct stat and stat declaration
+    Consumer->>Replacement: Invoke configured stat mapping
+    Replacement->>Native: Obtain filesystem metadata
+    Native-->>Consumer: Return status and metadata fields

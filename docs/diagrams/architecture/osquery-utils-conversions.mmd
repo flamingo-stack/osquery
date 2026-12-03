@@ -1,0 +1,9 @@
+flowchart TD
+    Caller["Platform-specific table or collector"] --> Select{{"Platform available?"}}
+    Select -->|"macOS"| IOKit["IOKit conversion helpers"]
+    Select -->|"Windows"| WindowsText["Windows string conversion"]
+    Select -->|"Windows"| WindowsTime["Windows time conversion"]
+    IOKit --> Normalized["Normalized osquery values"]
+    WindowsText --> Normalized
+    WindowsTime --> Normalized
+    Normalized --> Caller

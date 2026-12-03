@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Caller as "Windows consumer"
+    participant Request as "WmiRequest"
+    participant Services as "IWbemServices"
+    participant Object as "IWbemClassObject"
+
+    Caller->>Request: CreateWmiRequest(query, namespace)
+    Request->>Services: Execute WMI query
+    Services-->>Request: Enumerated class objects
+    Request-->>Caller: Results and status
+    Caller->>Request: ExecMethod(object, name, arguments)
+    Request->>Object: Read method metadata
+    Request->>Services: Invoke method
+    Services-->>Request: Method result object
+    Request-->>Caller: Status and output result

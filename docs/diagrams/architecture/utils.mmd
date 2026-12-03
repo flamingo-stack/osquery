@@ -1,0 +1,7 @@
+flowchart TD
+    Native["Native socket or link structure"] --> IP["ipAsString"]
+    Native --> Mask["netmaskFromIP"]
+    Native --> MAC["macAsString"]
+    IP --> Text["Numeric IP text"]
+    Mask --> Prefix["CIDR prefix length"]
+    MAC --> Hardware["Colon-separated MAC text"]

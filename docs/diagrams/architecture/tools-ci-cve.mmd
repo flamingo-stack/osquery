@@ -1,0 +1,9 @@
+flowchart TD
+    Manifest["Third-party library manifest"] --> Validate["Manifest validation"]
+    Validate --> Select["Library selection and CPE metadata"]
+    Select --> NVD["NVD CVE search"]
+    NVD --> Normalize["CVE normalization and sorting"]
+    Normalize --> Report["Console report"]
+    Normalize --> Ignore["Ignored CVE filtering"]
+    Ignore --> IssueCheck["Recent GitHub issue lookup"]
+    IssueCheck --> Create["New GitHub issue creation"]

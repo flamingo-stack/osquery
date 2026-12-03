@@ -1,0 +1,8 @@
+flowchart TD
+    LocaleInclude["Include generated locale.h"] --> SystemLocaleTypes["Load system locale types"]
+    SystemLocaleTypes --> LconvSelection{{"Platform lconv usable?"}}
+    LconvSelection -->|"yes"| SystemLconv["Use system struct lconv"]
+    LconvSelection -->|"no in alternate generation"| FallbackLconv["Use gnulib fallback definition"]
+    SystemLconv --> LocaleFunctions["localeconv, setlocale, newlocale, duplocale, freelocale"]
+    FallbackLconv --> LocaleFunctions
+    LocaleFunctions --> LocaleConsumer["Locale-aware caller"]

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Caller
+    participant Client as GithubAPI
+    participant Clock
+    participant Wait as Pacing Delay
+    participant Api as GitHub REST API
+    Caller->>Client: Request operation
+    Client->>Clock: Read current time
+    Client->>Wait: Sleep if interval is under five seconds
+    Client->>Clock: Record request start time
+    Client->>Api: Send authenticated HTTP request
+    Api-->>Client: HTTP response
+    Client-->>Caller: Return or process response

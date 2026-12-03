@@ -1,0 +1,9 @@
+flowchart LR
+    Consumer["osquery Consumer"] --> Header["Util Linux Blkid X86 64 Header"]
+    Header --> Cache["Cache API"]
+    Header --> Probe["Low-Level Probe API"]
+    Cache --> Library["libblkid 2.35.2"]
+    Probe --> Library
+    Library --> Device["Block Device Metadata"]
+    Library --> Partition["Partition Metadata"]
+    Library --> Topology["Storage Topology"]

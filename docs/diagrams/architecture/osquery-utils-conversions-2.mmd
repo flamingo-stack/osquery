@@ -1,0 +1,9 @@
+flowchart LR
+    Device["IOKit device"] --> Details["Core Foundation property dictionary"]
+    Details --> Text["getIOKitProperty"]
+    Details --> Number["getNumIOKitProperty"]
+    Compatible["compatible property"] --> PCI["IOKitPCIProperties"]
+    Text --> PCI
+    Number --> PCI
+    PCI --> Hex["idToHex normalization"]
+    Hex --> Consumer["osquery hardware row"]

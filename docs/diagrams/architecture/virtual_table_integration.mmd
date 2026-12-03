@@ -1,0 +1,9 @@
+flowchart LR
+    Registry["Table registry"] --> Metadata["Column and attribute metadata"]
+    Metadata --> Create["Create virtual-table declaration"]
+    Create --> Module["Register sqlite3_module"]
+    Module --> Temp["Create temporary virtual table"]
+    Temp --> Query["SQLite query planner"]
+    Query --> Callbacks["xBestIndex and xFilter"]
+    Callbacks --> Plugin["Table plugin or extension"]
+    Plugin --> Cursor["xColumn, xNext, xEof, xRowid"]

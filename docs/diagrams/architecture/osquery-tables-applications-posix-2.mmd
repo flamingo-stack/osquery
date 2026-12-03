@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Caller
+    participant Scraper as ScrapeTargets
+    participant Results as Response Map
+    participant Parser as ParseScrapeResults
+    participant Rows as QueryData
+
+    Caller->>Scraper: Provide target URL map and optional timeout
+    Scraper->>Results: Write content and timestamp per target
+    Caller->>Parser: Provide populated response map
+    Parser->>Rows: Append parsed metric rows
+    Parser-->>Caller: Return through mutable QueryData

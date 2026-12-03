@@ -1,0 +1,6 @@
+flowchart LR
+    Snapshot["Complete Windows snapshot"] --> Normalize["Build User and Group records"]
+    Normalize --> Refresh["Update cache by SID"]
+    Refresh --> Index["Maintain numeric, SID, and name indexes"]
+    Index --> Reconcile["Remove records from older generations"]
+    Reconcile --> Read["Answer table and lookup requests"]

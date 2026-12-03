@@ -1,0 +1,18 @@
+flowchart TD
+    ConfigManager["Config Manager"] --> ConfigRegistry["Config Plugin Registry"]
+    ConfigRegistry --> Filesystem["Filesystem Config Plugin"]
+    ConfigRegistry --> Update["Update Config Plugin"]
+    Filesystem --> MainFile["Primary JSON File"]
+    Filesystem --> Fragments["Sorted .d Configuration Fragments"]
+    ConfigManager --> ParserRegistry["Config Parser Registry"]
+    ParserRegistry --> Decorators["Decorators Parser"]
+    ParserRegistry --> Events["Events Parser"]
+    ParserRegistry --> FilePaths["File Paths Parser"]
+    ParserRegistry --> Options["Options Parser"]
+    ParserRegistry --> Views["Views Parser"]
+    Decorators --> SQL["SQL Engine"]
+    FilePaths --> SQL
+    Views --> SQL
+    Options --> Flags["Runtime Flags and Logger"]
+    FilePaths --> Files["File Event Configuration"]
+    Views --> Database["Persistent Query Database"]

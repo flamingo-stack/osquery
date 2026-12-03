@@ -1,0 +1,6 @@
+flowchart LR
+    Targets["Prometheus Target URLs"] --> Scraper["scrapeTargets"]
+    Scraper --> Responses["PrometheusResponseData Map"]
+    Responses --> Parser["parseScrapeResults"]
+    Parser --> QueryData["osquery QueryData"]
+    QueryData --> Table["Applications Metrics Table"]

@@ -1,0 +1,15 @@
+classDiagram
+    class UserPath {
+        +Type type
+        +int64 intValue
+        +string stringValue
+        +UserPath(int64 value)
+        +UserPath(string value)
+    }
+
+    class UserPathRecord {
+        +UserPath user_id
+        +UserPath path
+    }
+
+    UserPathRecord o-- UserPath

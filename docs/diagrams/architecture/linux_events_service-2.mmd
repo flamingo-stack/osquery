@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Uninitialized
+    Uninitialized --> FileOpened: augl_init_lexer
+    FileOpened --> ScannerReady: augl_lex_init and input configured
+    ScannerReady --> Scanning: augl_lex called
+    Scanning --> Scanning: token matched
+    Scanning --> ScannerReady: parser requests next token
+    Scanning --> Closing: end of input
+    Scanning --> Closing: unterminated comment
+    Closing --> FileClosed: augl_close_lexer
+    FileClosed --> [*]
+    Uninitialized --> InitializationFailed: fopen or scanner setup fails
+    InitializationFailed --> [*]

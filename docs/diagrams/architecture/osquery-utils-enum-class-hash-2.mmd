@@ -1,0 +1,7 @@
+flowchart TD
+    Header["enum_class_hash.h"] --> Namespace["osquery namespace"]
+    Namespace --> HashType["EnumClassHash struct"]
+    HashType --> Operator["Templated operator()"]
+    Operator --> Trait["std::is_enum constraint"]
+    Trait --> Conversion["static_cast to std::size_t"]
+    Conversion --> HashResult["Hash value"]

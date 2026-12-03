@@ -1,0 +1,7 @@
+flowchart TD
+    Request["Start NVD request"] --> Success{"Request succeeds?"}
+    Success -->|"Yes"| Return["Return results"]
+    Success -->|"No"| Attempts{"Three attempts used?"}
+    Attempts -->|"No"| Wait["Sleep and double retry interval"]
+    Wait --> Request
+    Attempts -->|"Yes"| Skip["Report failure and skip library"]

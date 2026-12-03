@@ -1,0 +1,5 @@
+flowchart LR
+    LocaleRequest["Locale operation"] --> LocaleHeader["locale.h wrapper"]
+    LocaleHeader --> LocaleAlias["Gnulib C++ alias"]
+    LocaleAlias --> NativeLocaleApi["Native locale API"]
+    NativeLocaleApi --> LocaleData["lconv or locale_t data"]

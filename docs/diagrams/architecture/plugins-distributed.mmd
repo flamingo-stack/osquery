@@ -1,0 +1,7 @@
+flowchart LR
+    DistributedEngine["Distributed Query Engine"] -->|"getQueries or writeResults"| Plugin["TLSDistributedPlugin"]
+    Plugin -->|"build URI and send JSON"| TLSHelper["TLSRequestHelper"]
+    TLSHelper -->|"TLS or HTTPS request"| ReadEndpoint["Distributed Query Read Endpoint"]
+    TLSHelper -->|"TLS or HTTPS request"| WriteEndpoint["Distributed Query Write Endpoint"]
+    Plugin -->|"registered as distributed tls"| Registry["osquery Plugin Registry"]
+    Plugin -->|"JSON payload"| Serializer["JSONSerializer"]

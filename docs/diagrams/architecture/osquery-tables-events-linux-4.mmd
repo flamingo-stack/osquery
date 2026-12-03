@@ -1,0 +1,8 @@
+flowchart TD
+    AuditBatch["Audit Event Batch"] --> Aggregate["Aggregate Syscall Records"]
+    Aggregate --> Inodes["Update Inode Map"]
+    Aggregate --> Descriptors["Update Process FD Maps"]
+    Descriptors --> Resolve["Resolve Descriptor To Path"]
+    Inodes --> Resolve
+    Resolve --> Filter["Apply Included Paths"]
+    Filter --> FileRows["Emit File Event Rows"]

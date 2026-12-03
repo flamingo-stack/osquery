@@ -1,0 +1,9 @@
+flowchart LR
+    Xml["plugin.xml Bytes"] --> Text["XML Text"]
+    Text --> Name["name Element"]
+    Text --> Vendor["vendor Element"]
+    Text --> Version["version Element"]
+    Name --> Attrs["PluginAttributes"]
+    Vendor --> Attrs
+    Version --> Attrs
+    Attrs --> Output["Row Fields"]

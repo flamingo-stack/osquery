@@ -1,0 +1,11 @@
+flowchart LR
+    Query["osquery SQL query"] --> Generator["Linux table generator"]
+    Generator --> Core["QueryContext and table APIs"]
+    Generator --> Proc["proc and sysfs"]
+    Generator --> Udev["udev device enumeration"]
+    Generator --> Libc["Linux and POSIX libc APIs"]
+    Generator --> Kernel["Linux ioctl and device nodes"]
+    Generator --> Services["systemd D-Bus"]
+    Generator --> Libraries["OpenSSL, blkid, LVM, cryptsetup"]
+    Generator --> Rows["Query rows"]
+    Core --> Rows

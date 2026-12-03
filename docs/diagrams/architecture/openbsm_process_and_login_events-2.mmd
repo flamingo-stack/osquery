@@ -1,0 +1,7 @@
+flowchart TD
+    Subject["Extended Subject Token"] --> Identity["Copy AUID, UID, GID, PID, EUID, And EGID"]
+    Identity --> AddressType{"Address Type"}
+    AddressType -->|"AU_IPv4"| IPv4["Decode With inet_ntop AF_INET"]
+    AddressType -->|"Other"| IPv6["Copy IPv6 Bytes And Decode With inet_ntop AF_INET6"]
+    IPv4 --> Row["Add Address To Row"]
+    IPv6 --> Row

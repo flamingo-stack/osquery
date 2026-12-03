@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Service as "Linux Events Service"
+    participant Producer as "Linux events producer"
+    participant Table as "BPF Process Events Table"
+    participant Query as "SQL query engine"
+
+    Service->>Producer: Start event collection
+    Producer-->>Service: EventList batch
+    Service->>Table: addEvents(EventList)
+    Query->>Table: generate(QueryContext)
+    Table-->>Query: TableRows
+    Service->>Producer: Stop event collection

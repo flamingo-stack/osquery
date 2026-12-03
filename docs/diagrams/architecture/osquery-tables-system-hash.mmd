@@ -1,0 +1,11 @@
+flowchart LR
+    QueryEngine["Virtual table query engine"] --> QueryContext["QueryContext constraints"]
+    QueryContext --> HashGenerator["Hash generation pipeline"]
+    HashGenerator --> PathResolver["Path and glob resolver"]
+    HashGenerator --> FileSystem["Filesystem metadata and enumeration"]
+    HashGenerator --> Cache["FileHashCache"]
+    Cache --> Hashing["Multi-hash calculation"]
+    Hashing --> Rows["Dynamic table rows"]
+    Rows --> QueryEngine
+    Namespace["Namespace execution"] -.-> HashGenerator
+    Logger["Glog logger"] -.-> Cache

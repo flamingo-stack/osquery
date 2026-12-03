@@ -1,0 +1,8 @@
+flowchart TD
+    BuildConfig["Augeas GNUlib Linux x86_64 configuration"] --> GeneratedTime["Generated time.h"]
+    BuildConfig --> GeneratedSysTime["Generated sys/time.h"]
+    NativeTime["Platform time.h"] --> GeneratedTime
+    NativeSysTime["Platform sys/time.h"] --> GeneratedSysTime
+    GeneratedTime --> Consumers["C and C++ consumers"]
+    GeneratedSysTime --> Consumers
+    Consumers --> Calendar["Calendar and interval operations"]

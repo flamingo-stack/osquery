@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Caller
+    participant Proc as "Linux proc API"
+    participant Kernel as "/proc"
+    Caller->>Proc: Request sockets for pid and family
+    Proc->>Kernel: Read /proc/pid/net/protocol
+    Kernel-->>Proc: Encoded socket rows
+    Proc->>Proc: Validate, split, and decode rows
+    Proc-->>Caller: SocketInfoList or Status
+    Caller->>Proc: Map socket inodes to descriptors
+    Proc->>Kernel: Enumerate /proc/pid/fd
+    Kernel-->>Proc: Descriptor symlink targets
+    Proc-->>Caller: SocketInodeToProcessInfoMap

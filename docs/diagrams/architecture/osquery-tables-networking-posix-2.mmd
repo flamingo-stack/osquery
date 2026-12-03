@@ -1,0 +1,13 @@
+flowchart TD
+    Start["Table query"] --> Context["Query context"]
+    Context --> AddressWalk["Enumerate native networking records"]
+    AddressWalk --> FamilyCheck{{"Supported address family?"}}
+    FamilyCheck -->|"IPv4 or IPv6"| AddressRow["Build address row"]
+    FamilyCheck -->|"Link-layer entry"| DetailRow["Build interface-detail row"]
+    Context --> ResolverCheck{{"Resolver table?"}}
+    ResolverCheck -->|"Yes"| ResolverInit["Initialize resolver state"]
+    ResolverInit --> ResolverRows["Build resolver rows"]
+    AddressRow --> Normalize["Normalize addresses and masks"]
+    DetailRow --> Normalize
+    ResolverRows --> Normalize
+    Normalize --> Result["Return QueryData"]

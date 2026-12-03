@@ -1,0 +1,8 @@
+flowchart LR
+    Source["Augeas configuration source"] --> Init["augl_init_lexer"]
+    Init --> Scanner["Reentrant Flex scanner"]
+    Scanner --> Location["YYLTYPE location updates"]
+    Scanner --> Tokens["Semantic values and parser tokens"]
+    Tokens --> Parser["Augeas parser"]
+    Scanner --> Errors["AUG_ESYNTAX error reporting"]
+    Scanner --> Close["augl_close_lexer"]

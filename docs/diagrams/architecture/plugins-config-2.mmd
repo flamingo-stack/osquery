@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Core as "Config Manager"
+    participant Provider as "Filesystem Provider"
+    participant Parser as "Config Parser Registry"
+    participant Runtime as "Runtime Subsystems"
+
+    Core->>Provider: Request configuration
+    Provider->>Core: Return source to JSON content map
+    Core->>Parser: Dispatch each configuration source
+    Parser->>Parser: Validate and normalize recognized keys
+    Parser->>Runtime: Apply flags, paths, decorators, events, and views
+    Runtime-->>Core: Return status and updated runtime state

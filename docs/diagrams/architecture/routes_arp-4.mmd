@@ -1,0 +1,49 @@
+classDiagram
+    class genRoutes {
+        +QueryData generate(QueryContext)
+    }
+    class genArpCache {
+        +QueryData generate(QueryContext)
+    }
+    class genInterfaceMap {
+        +InterfaceMap mapInterfaces()
+    }
+    class genRouteTableType {
+        +void readType(RouteType, InterfaceMap, QueryData)
+    }
+    class genRoute {
+        +Status decodeRoute(rt_msghdr, AddressMap, Row)
+    }
+    class genArp {
+        +Status decodeArp(rt_msghdr, AddressMap, Row)
+    }
+    class ifaddrs {
+        +interface name
+        +link address
+    }
+    class rt_msghdr {
+        +flags
+        +message length
+        +route metrics
+        +address bitmask
+    }
+    class sockaddr {
+        +family
+        +length
+        +address bytes
+    }
+    class sockaddr_dl {
+        +interface index
+        +link address length
+    }
+    genRoutes --> genInterfaceMap
+    genRoutes --> genRouteTableType
+    genArpCache --> genInterfaceMap
+    genArpCache --> genRouteTableType
+    genRouteTableType --> genRoute
+    genRouteTableType --> genArp
+    genInterfaceMap --> ifaddrs
+    genInterfaceMap --> sockaddr_dl
+    genRouteTableType --> rt_msghdr
+    genRouteTableType --> sockaddr
+    genArp --> sockaddr_dl

@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Device Path or File Descriptor"] --> Create["Create Probe"]
+    Create --> Attach["Attach Device Range"]
+    Attach --> Configure["Enable Superblocks, Partitions, or Topology"]
+    Configure --> Filters["Apply Optional Type and Usage Filters"]
+    Filters --> Execute["Run Probe"]
+    Execute --> Values["Read NAME=value Results"]
+    Execute --> Parts["Read Partition List"]
+    Execute --> Geometry["Read Topology Geometry"]
+    Values --> Release["Reset or Free Probe"]
+    Parts --> Release
+    Geometry --> Release

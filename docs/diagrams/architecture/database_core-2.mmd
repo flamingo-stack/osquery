@@ -1,0 +1,8 @@
+flowchart TD
+    Match["Flex rule matches text"] --> Action["YY_USER_ACTION"]
+    Action --> Filename["Attach filename and error context"]
+    Action --> Columns["Advance last column"]
+    Match --> Newline["Matched text contains newline"]
+    Newline --> Lines["Update line and column"]
+    Columns --> Location["YYLTYPE token location"]
+    Lines --> Location

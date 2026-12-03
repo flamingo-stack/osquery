@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant SQL as "SQL Query"
+    participant Gen as "Darwin Table Generator"
+    participant Kernel as "Darwin Networking APIs"
+    participant Helpers as "POSIX Helpers"
+
+    SQL->>Gen: Request networking table rows
+    Gen->>Helpers: Enumerate interfaces or format addresses
+    Helpers-->>Gen: Interface names and normalized values
+    Gen->>Kernel: Query sysctl, ioctl, getifaddrs, or route messages
+    Kernel-->>Gen: Raw interface or route data
+    Gen->>Helpers: Convert socket addresses, masks, and MAC values
+    Helpers-->>Gen: SQL-compatible strings and integers
+    Gen-->>SQL: Return query rows

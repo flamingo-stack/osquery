@@ -1,0 +1,9 @@
+flowchart TD
+    Start["launchWorker"] --> Fork["fork"]
+    Fork -->|"Failure"| Empty["Return empty process pointer"]
+    Fork -->|"Child"| Mark["Set OSQUERY_WORKER"]
+    Mark --> Exec["execve worker executable"]
+    Exec -->|"Success"| Worker["Worker replaces child image"]
+    Exec -->|"Failure"| Log["Log launch failure"]
+    Log --> Catastrophic["Exit with EXIT_CATASTROPHIC"]
+    Fork -->|"Parent"| Handle["Return worker PID wrapper"]

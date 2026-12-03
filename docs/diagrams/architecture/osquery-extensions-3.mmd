@@ -1,0 +1,8 @@
+flowchart TD
+    Config["Configured manager path"] --> ManagerSocket["Manager endpoint"]
+    ManagerSocket --> UUID["Assigned RouteUUID"]
+    UUID --> ExtensionSocket["Manager path plus UUID"]
+    ExtensionSocket --> Server["Extension Thrift server"]
+    Server --> Watcher["Extension watcher"]
+    ManagerSocket --> ManagerWatcher["Manager watcher"]
+    ManagerWatcher --> ExtensionSocket

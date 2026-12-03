@@ -1,0 +1,8 @@
+flowchart TD
+    Operation["Cryptographic operation"] --> Result["gcry_error_t result"]
+    Result --> Success["Successful output"]
+    Result --> Decode["gcry_err_code and gcry_err_source"]
+    Decode --> Text["gcry_strerror and gcry_strsource"]
+    Decode --> Errno["System errno mapping"]
+    ControlCall["gcry_control command"] --> Runtime["Library state or policy"]
+    Runtime --> Operation

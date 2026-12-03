@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Owner as Session Owner
+    participant Runnable as ETW Runnable
+    participant Trace as krabs Trace
+    participant Provider as ETW Provider
+
+    Owner->>Runnable: Construct with session name
+    Runnable->>Runnable: Stop any existing session with that name
+    Runnable->>Trace: Create kernel or user trace
+    Runnable->>Trace: Apply buffer and flush properties
+    Owner->>Runnable: addProvider(configuration)
+    Runnable->>Runnable: Validate configuration
+    Runnable->>Trace: Stop trace temporarily
+    Runnable->>Provider: Create and configure provider
+    Runnable->>Trace: Enable provider
+    Runnable->>Trace: Resume trace processing
+    Owner->>Runnable: start()
+    Runnable->>Trace: Start and consume records
+    Owner->>Runnable: stop()
+    Runnable->>Trace: Stop trace

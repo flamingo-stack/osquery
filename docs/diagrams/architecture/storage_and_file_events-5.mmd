@@ -1,0 +1,10 @@
+flowchart TD
+    Framework["osquery Event Framework"] --> DiskPublisher["Disk Arbitration Publisher"]
+    Framework --> FilePublisher["FSEvents Publisher"]
+    ConfigStore["Configuration Store"] --> FileConfiguration["Configured File Paths"]
+    DiskPublisher --> DiskSubscriber["DiskEventSubscriber"]
+    FilePublisher --> FileSubscriber["FileEventSubscriber"]
+    FileConfiguration --> FileSubscriber
+    FileSubscriber --> EventUtils["File Event Utilities"]
+    EventUtils --> FileRows["Enriched File Rows"]
+    DiskSubscriber --> DiskRows["Disk Rows"]

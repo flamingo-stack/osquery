@@ -1,130 +1,120 @@
-# Introduction to osquery
 
-**osquery** is a high-performance, cross-platform system instrumentation framework that exposes operating system state as a relational database. Rather than parsing logs, running proprietary agents, or writing brittle shell scripts, osquery lets operators query any aspect of a running system — processes, users, files, network sockets, hardware, events — using standard SQL.
+# Introduction
 
-> **Part of the Flamingo / OpenFrame ecosystem:** This fork of osquery is maintained by [Flamingo](https://flamingo.run) as a core telemetry engine inside the [OpenFrame platform](https://openframe.ai), providing MSPs with AI-enhanced, SQL-driven endpoint visibility across their entire client fleet.
+## What Is This Project
 
----
+`osquery` is a cross-platform system-observation engine that exposes operating-system state through SQL. Instead of writing bespoke scripts to inspect processes, files, network state, installed packages, or application configuration, you write a SQL query and `osquery` answers it against virtual tables backed by live operating-system data.
 
-## What Is osquery?
+This repository, `flamingo-stack/osquery`, is the Flamingo Stack fork of `osquery`. It combines:
 
-osquery transforms operating-system internals into a **queryable, structured database**. Every piece of information the OS exposes — running processes, loaded kernel modules, installed packages, network connections, file system events — is represented as a virtual SQL table.
+- A portable core for process lifecycle, configuration, SQL execution, storage, logging, scheduling, and plugins.
+- Platform-specific implementations for Linux, macOS, Windows, and POSIX systems.
+- Event publishers and subscribers for filesystem, process, network, audit, hardware, and system-log activity.
+- Virtual tables for applications, networking, system state, users, packages, certificates, files, hashes, and other host data.
+- Vendored and generated interfaces for libraries such as Augeas, Glog, Gflags, Libgcrypt, Libmagic, Blkid, and Libaudit, under `libraries/cmake/source/`.
+- Development tools, code generators, benchmarks, and continuous-integration utilities under `tools/`.
+- OpenFrame-specific integration code under `openframe/`, including `openframe/openframe_authorization_manager.cpp`, `openframe/openframe_encryption_service.cpp`, `openframe/openframe_machine_id_provider.cpp`, and `openframe/openframe_token_refresher.cpp`.
 
-```bash
-# Which processes are listening on port 443?
-SELECT pid, name FROM processes
-WHERE pid IN (
-  SELECT pid FROM listening_ports WHERE port = 443
-);
+`osquery` turns a running host into a relational database: scheduled SQL queries run against system tables and the results can be logged, streamed, or queried interactively through the built-in shell.
 
-# Which users have an SSH authorized_keys entry?
-SELECT username, key FROM users
-JOIN authorized_keys USING (uid);
-```
+## Flamingo And OpenFrame Context
 
-Any SQL-capable operator can immediately interrogate endpoints without learning proprietary query languages.
+[Flamingo](https://flamingo.run) is an AI-powered MSP (Managed Service Provider) platform that replaces expensive proprietary software with open-source alternatives enhanced by intelligent automation. [OpenFrame](https://openframe.ai) ([flamingo.run/openframe](https://www.flamingo.run/openframe)) is Flamingo's unified platform that integrates multiple MSP tools, including endpoint visibility, into a single AI-driven interface.
 
----
+Within that ecosystem, this `osquery` fork supplies the endpoint-telemetry layer: the SQL-queryable visibility into running hosts that OpenFrame's automation and reporting layers build on. The repository adds OpenFrame-specific glue — authorization, encryption, machine identity, and token handling — on top of upstream `osquery`'s table and event infrastructure, located under `osquery/main/main.cpp` (entry point) and `openframe/`.
 
-## Key Features
+> According to the repository's ecosystem graph, this repository currently publishes no artifact pinned by another repository in the graph, and no consumer is recorded for it. Coverage is partial, so this does not prove the project has no external integrations; it means the graph snapshot does not currently see one.
 
-| Feature | Description |
+## Key Features And Benefits
+
+| Area | What It Gives You |
 |---|---|
-| **SQL interface** | Full SQLite syntax over 300+ virtual OS tables |
-| **Cross-platform** | Linux, macOS, and Windows with a unified API |
-| **Scheduled queries** | Cron-like query scheduling with differential results |
-| **Real-time eventing** | Publisher–subscriber model for file, process, socket, and kernel events |
-| **Distributed querying** | Central orchestration of SQL across a fleet over TLS |
-| **Extensions** | Thrift-based IPC for adding custom tables and plugins |
-| **Pluggable logging** | Filesystem, TLS, Kafka, AWS Kinesis/Firehose, and more |
-| **Pluggable config** | Filesystem, TLS, and extension-provided configuration sources |
-| **Watchdog supervision** | CPU/memory-aware worker supervision and auto-restart |
-| **RocksDB persistence** | Durable local state for events, query results, and metrics |
+| SQL-based inventory | Query processes, users, packages, network interfaces, and more as if they were database tables (see `osquery/tables/`). |
+| Scheduled queries and packs | Configuration-driven recurring queries managed through `osquery/config/config.cpp` and `osquery/config/packs.cpp`. |
+| Event-driven monitoring | Publishers and subscribers for filesystem, process, audit, and hardware events per platform (`osquery/events/linux`, `osquery/events/darwin`, `osquery/events/windows`). |
+| Pluggable storage | A database abstraction (`osquery/database/database.cpp`) that selects a persistent `rocksdb` backend or an in-memory `ephemeral` fallback. |
+| Extensibility | A plugin and extension model so new tables, loggers, and config sources can be added out-of-process (`osquery/extensions/`, `external/examples/`). |
+| Distributed queries | A remote query/result contract (`osquery/distributed/distributed.h`) with a TLS-backed transport plugin. |
+| Interactive shell and profiling | The `osqueryd`/shell entry point in `osquery/main/main.cpp` supports interactive queries, profiling mode, and service install/uninstall. |
+| OpenFrame integration | Machine identity, token, and encryption services under `openframe/` that connect host telemetry to the OpenFrame platform. |
 
----
+Because results are plain SQL rows, the same query logic works whether you are doing ad hoc investigation in the shell, scheduling recurring compliance checks, or streaming results into a SIEM through a logger plugin.
 
 ## Target Audience
 
-osquery is designed for:
+This repository is relevant to:
 
-- **Security engineers** who need continuous, SQL-based host visibility and threat-hunting capability.
-- **Platform / SRE teams** who need structured telemetry from thousands of endpoints.
-- **MSP operators** using Flamingo / OpenFrame who want AI-assisted, SQL-driven IT automation.
-- **Extension developers** who want to add custom tables or integrate proprietary data sources.
+- **Security and IT teams** who need host-level visibility (processes, users, network state, installed software) across fleets of Linux, macOS, and Windows machines.
+- **MSP technicians and engineers** using OpenFrame, who rely on `osquery`-collected data as part of Flamingo's AI-driven automation.
+- **Platform and backend engineers** building or extending OpenFrame's device-telemetry pipeline, including the authorization, encryption, and token-handling code under `openframe/`.
+- **Contributors to `osquery` itself** who want to add virtual tables, event publishers, or logger/config plugins, or who maintain the vendored library layer under `libraries/cmake/source/`.
 
----
+## Quick Overview
 
-## Architecture at a Glance
+The diagram below summarizes how a query moves through the system, from process startup and configuration to SQL execution against virtual tables and event-backed data, and finally to results delivery.
 
 ```mermaid
-flowchart TD
-    Config["Core Config & Flags"] --> Scheduler["Scheduler"]
-    Scheduler --> SQLCore["SQL Core & Virtual Tables"]
-
-    SQLCore --> SQLite["Embedded SQLite"]
-    SQLite --> VTables["Virtual Tables (300+ OS tables)"]
-    VTables --> TablePlugins["Table Plugins / Extensions"]
-
-    SQLCore --> DiffEngine["Diff Engine"]
-    DiffEngine --> LogItem["QueryLogItem"]
-
-    LogItem --> Logging["Logging Module"]
-    LogItem --> Distributed["Distributed Querying"]
-
-    Distributed --> RemoteHTTP["Remote HTTPS"]
-
-    SQLCore --> Database["RocksDB Database"]
-
-    Eventing["Eventing Core"] --> Database
-    Eventing --> SQLCore
-
-    Extensions["Extensions & IPC (Thrift)"] --> TablePlugins
-    Extensions --> Config
-    Extensions --> Logging
-
-    Watcher["Init / Shutdown / Watcher"] --> Scheduler
-    Watcher --> Extensions
+flowchart LR
+    Start["Process Initialization"] --> Config["Configuration Manager"]
+    Config --> Flags["Runtime Flags and Plugins"]
+    Config --> Schedule["Scheduled Queries"]
+    Config --> Events["Event Factory"]
+    Config --> Logger["Logger Plugins"]
+    Schedule --> SQL["SQLite SQL Engine"]
+    Shell["Interactive Shell"] --> SQL
+    Extensions["Extension Processes"] --> Registry["Plugin and Registry Layer"]
+    Registry --> SQL
+    SQL --> Tables["Virtual Table Plugins"]
+    Tables --> Platform["Platform Adapters"]
+    Platform --> Sources["Operating-System Sources"]
+    Events --> Publishers["Event Publishers"]
+    Publishers --> Subscribers["Event Subscribers"]
+    Subscribers --> EventRows["Event Table Rows"]
+    EventRows --> SQL
+    SQL --> Results["Query Results"]
+    Results --> Database["Database Layer"]
+    Results --> Logger
+    Results --> Distributed["Distributed Query Layer"]
+    Distributed --> Remote["Remote Distributed Service"]
 ```
 
-### Core Layers
+The entry point that wires this together for the daemon and interactive shell is `osquery/main/main.cpp`, which initializes the registry, configuration, and database before starting either the scheduler (`startDaemon`) or the interactive shell (`startShell`).
 
-| Layer | Modules | Role |
-|---|---|---|
-| **Runtime Control** | Init/Shutdown/Watcher, Config & Flags | Process lifecycle, scheduling, dynamic reconfiguration |
-| **SQL Engine** | SQL Core & Virtual Tables | SQLite embedding, virtual table framework, diff engine |
-| **Eventing** | Eventing Core | Publisher–subscriber OS event collection |
-| **Persistence** | Database | RocksDB / ephemeral key-value store |
-| **Output** | Logging | Pluggable result and status emission |
-| **Fleet** | Distributed Querying, Remote HTTP | Central SQL orchestration over TLS |
-| **Extensibility** | Extensions & IPC | Thrift-based cross-process plugin support |
+## Where To Go Next
 
----
+The rest of the getting-started section walks through installing prerequisites, running your first query, and setting up a development environment:
 
-## How Data Flows
+- [Prerequisites](./prerequisites.md) — hardware and software you need before building or running this repository.
+- [Quick Start](./quick-start.md) — the fastest path to a running `osquery` instance.
+- [First Steps](./first-steps.md) — what to try once `osquery` is running.
 
-1. The **Config** module loads scheduled queries from a file or remote endpoint.
-2. The **Scheduler** triggers queries on their configured intervals.
-3. **SQL Core** executes each query against the embedded SQLite engine.
-4. SQLite calls back into **Virtual Tables**, which invoke the appropriate **Table Plugin**.
-5. Results are compared against prior runs by the **Diff Engine**.
-6. Changed rows are forwarded to the **Logging** module and optionally the **Distributed** pipeline.
-7. Meanwhile, the **Eventing Core** continuously collects OS events (inotify, BPF, ETW, etc.) into the **Database**, making them queryable as event tables.
+For deeper technical material:
 
----
+- [Development Overview](../development/README.md) — how the codebase is organized for contributors.
+- [Development Environment Setup](../development/setup/environment.md) and [Local Development](../development/setup/local-development.md) — setting up a build and edit loop.
+- [Architecture Overview](../development/architecture/README.md) and the detailed [Reference Architecture](../reference/architecture/README.md) — how core runtime modules (configuration, SQL, database, events, extensions) fit together, including the [Database Core](../reference/architecture/osquery-database/database_core_overview.md) and [Ephemeral Storage](../reference/architecture/osquery-database/ephemeral_storage_overview.md) subsystems.
+- [Testing](../development/testing/README.md), [Security](../development/security/README.md), and [Contributing Guidelines](../development/contributing/guidelines.md) — how to validate changes and submit them.
 
-## osquery Binaries
+## Hardware Requirements
 
-| Binary | Purpose |
-|---|---|
-| `osqueryi` | Interactive SQL shell for ad-hoc investigation |
-| `osqueryd` | Long-running daemon for scheduled query execution and fleet enrollment |
+Building and running this repository comfortably requires:
 
----
+| Tier | RAM | CPU Cores | Disk |
+|---|---|---|---|
+| Minimum | 24 GB | 6 | 50 GB |
+| Recommended | 32 GB | 12 | 100 GB |
 
-## Getting Started
+See [Prerequisites](./prerequisites.md) for the full list of required tooling.
 
-Continue with the following guides:
+## Community
 
-- [Prerequisites](prerequisites.md) — Software, hardware, and account requirements
-- [Quick Start](quick-start.md) — Get osquery running in minutes
-- [First Steps](first-steps.md) — Your first five actions after installation
+This project does not use GitHub Issues or GitHub Discussions for support or coordination. Community discussion, questions, and support happen on the OpenMSP Slack community: [openmsp.ai](https://www.openmsp.ai/) (join via the [Slack invite link](https://join.slack.com/t/openmsp/shared_invite/zt-36bl7mx0h-3~U2nFH6nqHqoTPXMaHEHA)).
+
+## License
+
+This repository carries two license files with different scopes:
+
+- `LICENSE` governs the core `osquery` codebase: contributions are licensed under both [LICENSE-Apache-2.0](https://github.com/flamingo-stack/osquery/blob/main/LICENSE-Apache-2.0) and [LICENSE-GPL-2.0](https://github.com/flamingo-stack/osquery/blob/main/LICENSE-GPL-2.0), and users of `osquery` may choose either. Its SPDX identifier is `Apache-2.0 OR GPL-2.0-only`, and this dual-license notice appears throughout individual source files (for example, the header comments in `osquery/main/main.cpp` and `osquery/main/main.h`).
+- `LICENSE.md` defines **The Flamingo AI Unified License v1.0**, which governs Flamingo AI's own contributions across its products (including OpenFrame). Its appendix explicitly lists `osquery` as an upstream component that remains dual-licensed under Apache-2.0 OR GPL-2.0-only, separate from Flamingo AI's own contributed code.
+
+In short: the upstream `osquery` engine in this repository remains under `Apache-2.0 OR GPL-2.0-only`, while any Flamingo AI-authored additions (such as the `openframe/` integration code) fall under The Flamingo AI Unified License v1.0 as described in `LICENSE.md`.

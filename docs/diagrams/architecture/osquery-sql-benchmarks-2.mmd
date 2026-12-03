@@ -1,0 +1,33 @@
+classDiagram
+    class TablePlugin {
+        <<osquery core>>
+        +columns()
+        +generate(QueryContext)
+        +usesGenerator()
+        +generator(RowYield, QueryContext)
+    }
+    class BenchmarkTablePlugin {
+        +columns()
+        +generate(QueryContext)
+    }
+    class BenchmarkTableYieldPlugin {
+        +usesGenerator()
+        +generator(RowYield, QueryContext)
+    }
+    class BenchmarkLongTablePlugin {
+        +columns()
+        +generate(QueryContext)
+    }
+    class BenchmarkWideTablePlugin {
+        +columns()
+        +generate(QueryContext)
+    }
+    class BenchmarkWideTableYieldPlugin {
+        +usesGenerator()
+        +generator(RowYield, QueryContext)
+    }
+    TablePlugin <|-- BenchmarkTablePlugin
+    BenchmarkTablePlugin <|-- BenchmarkTableYieldPlugin
+    TablePlugin <|-- BenchmarkLongTablePlugin
+    TablePlugin <|-- BenchmarkWideTablePlugin
+    BenchmarkWideTablePlugin <|-- BenchmarkWideTableYieldPlugin

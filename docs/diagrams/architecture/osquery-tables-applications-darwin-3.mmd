@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Engine as Query Engine
+    participant Generator as Darwin Table Generator
+    participant Users as User Context
+    participant FS as Filesystem Helpers
+    participant Plist as Property-list Parser
+
+    Engine->>Generator: Request table rows
+    Generator->>Users: Resolve constrained users
+    Users-->>Generator: UID and home directory records
+    Generator->>FS: Enumerate application or plug-in directories
+    FS-->>Generator: Candidate paths
+    Generator->>Plist: Parse bundle metadata
+    Plist-->>Generator: Property-tree values
+    Generator->>FS: Read user extension registries
+    FS-->>Generator: Registry content
+    Generator->>Plist: Parse registry content
+    Plist-->>Generator: Extension identifiers
+    Generator-->>Engine: QueryData rows

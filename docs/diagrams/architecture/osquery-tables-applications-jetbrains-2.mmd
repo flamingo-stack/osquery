@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Query as Query Engine
+    participant Table as JetBrains Table
+    participant Users as User Context
+    participant FS as Filesystem Utilities
+    participant Archive as libarchive
+    participant Parser as XML Parser
+
+    Query->>Table: Request plugin inventory
+    Table->>Users: Retrieve users from context
+    Users-->>Table: UID and home directory
+    Table->>Table: Select platform path list
+    Table->>FS: Resolve product and plugin paths
+    FS-->>Table: JAR files and plugin directories
+    Table->>Archive: Open candidate JAR
+    Archive-->>Table: META-INF/plugin.xml content
+    Table->>Parser: Parse name, vendor, and version
+    Parser-->>Table: Plugin attributes
+    Table-->>Query: Emit one normalized row

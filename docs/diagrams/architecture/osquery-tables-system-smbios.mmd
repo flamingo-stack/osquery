@@ -1,0 +1,11 @@
+flowchart LR
+    Firmware["Firmware SMBIOS Data"] --> Acquisition["Platform Table Acquisition"]
+    Acquisition --> Parser["SMBIOSParser"]
+    Parser --> Walker["SMBIOS Structure Walker"]
+    Walker --> Header["SMBStructHeader"]
+    Walker --> Generic["Generic Row Generator"]
+    Walker --> Specialized["Specialized Row Generators"]
+    Generic --> QueryData["osquery QueryData"]
+    Specialized --> QueryData
+    Lookup["SMBIOS Lookup Maps"] --> Specialized
+    Lookup --> Generic

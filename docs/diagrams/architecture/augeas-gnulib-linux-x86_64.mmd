@@ -1,0 +1,16 @@
+flowchart TD
+    Consumer["Augeas Source"] --> IncludePath["Generated Include Path"]
+    IncludePath --> Locale["Locale Wrapper"]
+    IncludePath --> Stdio["Standard I/O Wrapper"]
+    IncludePath --> Stdlib["Standard Library Wrapper"]
+    IncludePath --> Stat["File Metadata Wrapper"]
+    IncludePath --> SysTime["System Time Wrapper"]
+    IncludePath --> SysTypes["System Types Wrapper"]
+    IncludePath --> Time["Time Wrapper"]
+    Locale --> Native["Linux and glibc Headers"]
+    Stdio --> Native
+    Stdlib --> Native
+    Stat --> Native
+    SysTime --> Native
+    SysTypes --> Native
+    Time --> Native

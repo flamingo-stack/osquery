@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Query as "ARP query"
+    participant Cache as "genArpCache"
+    participant Reader as "genRouteTableType"
+    participant Kernel as "Darwin sysctl"
+    participant Generator as "genArp"
+    Query->>Cache: Request ARP rows
+    Cache->>Cache: Build interface index map
+    Cache->>Reader: Read linklayer entries
+    Reader->>Kernel: Request RTF_LLINFO table
+    Kernel-->>Reader: Return route messages
+    Reader->>Reader: Build socket address map
+    Reader->>Generator: Decode one entry
+    Generator-->>Reader: Return row or reject non IPv4 entry
+    Reader-->>Cache: Append successful rows
+    Cache-->>Query: Return QueryData

@@ -1,0 +1,15 @@
+flowchart LR
+    Kernel["Linux Kernel Events"] --> Udev["Udev Event Publisher"]
+    Kernel --> Audit["Audit Event Publisher"]
+    SyslogSource["Syslog Source"] --> Syslog["Syslog Event Publisher"]
+    Udev --> Hardware["Hardware Event Subscriber"]
+    Audit --> Process["Process Event Subscriber"]
+    Audit --> File["Process File Event Subscriber"]
+    Audit --> User["User Event Subscriber"]
+    Syslog --> SyslogTable["Syslog Event Subscriber"]
+    Hardware --> Buffer["Event Table Buffer"]
+    Process --> Buffer
+    File --> Buffer
+    User --> Buffer
+    SyslogTable --> Buffer
+    Buffer --> SQL["osquery SQL Queries"]

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Source as "Translation unit"
+    participant Wrapper as "Generated wrapper"
+    participant Config as "Feature macros"
+    participant Compiler as "Compiler"
+    participant CLib as "System C library"
+    Source->>Wrapper: Include locale.h or stdio.h
+    Wrapper->>Config: Evaluate platform and gnulib branches
+    Config-->>Wrapper: Select aliases, replacements, or warnings
+    Wrapper-->>Compiler: Provide declarations and attributes
+    Compiler-->>Source: Type-check calls
+    Source->>CLib: Execute locale or stream operation
+    CLib-->>Source: Return locale data, stream data, or status

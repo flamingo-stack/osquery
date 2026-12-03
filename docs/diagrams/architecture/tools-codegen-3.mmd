@@ -1,0 +1,10 @@
+flowchart LR
+    Files["Specification files"] --> Walk["Directory walk"]
+    Walk --> Platform["Platform category"]
+    Walk --> Ast["AST parse and execution"]
+    Ast --> SpecData["Table metadata"]
+    SpecData --> Profile["Optional profile data"]
+    SpecData --> Deny["Denylist status"]
+    Profile --> Categories["Category list"]
+    Deny --> Categories
+    Categories --> Output["JSON API document"]

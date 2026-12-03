@@ -1,0 +1,8 @@
+flowchart LR
+    Source["Augeas Source"] --> Include["Generated Gnulib Headers"]
+    Include --> System["macOS AArch64 System Headers"]
+    Include --> Compat["Gnulib Compatibility Declarations"]
+    Compat --> Replacement["Replacement Symbols"]
+    System --> Compile["Portable Compilation"]
+    Replacement --> Compile
+    Compile --> Runtime["Augeas Runtime"]

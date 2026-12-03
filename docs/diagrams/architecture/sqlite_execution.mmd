@@ -1,0 +1,10 @@
+flowchart TD
+    Start["SQL text"] --> Prepare["Prepare next statement"]
+    Prepare --> Check["SQLite authorizer checks action"]
+    Check --> Step["Step prepared statement"]
+    Step --> Row["Convert columns into typed row"]
+    Row --> More{{"More rows?"}}
+    More -->|"yes"| Step
+    More -->|"no"| Next{{"More statements?"}}
+    Next -->|"yes"| Prepare
+    Next -->|"no"| Done["Finalize and return status"]

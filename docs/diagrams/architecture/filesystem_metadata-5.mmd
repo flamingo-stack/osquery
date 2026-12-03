@@ -1,0 +1,14 @@
+flowchart TD
+    Source["Source file requests filesystem metadata"] --> Search["Compiler searches generated include paths"]
+    Search --> StatWrapper["Generated sys/stat.h"]
+    StatWrapper --> NativeStat["Native stat structures and constants"]
+    StatWrapper --> Predicates["Portable file-kind predicates"]
+    StatWrapper --> StatDeclaration["Configured stat declaration"]
+    Search --> TypesWrapper["Generated sys/types.h"]
+    TypesWrapper --> NativeTypes["Native inode and size types"]
+    TypesWrapper --> InodeFallback["Conditional rpl_ino_t support"]
+    NativeStat --> Compile["Compile consumer"]
+    Predicates --> Compile
+    StatDeclaration --> Compile
+    NativeTypes --> Compile
+    InodeFallback --> Compile

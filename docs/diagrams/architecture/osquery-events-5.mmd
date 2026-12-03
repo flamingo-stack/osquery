@@ -1,0 +1,7 @@
+flowchart LR
+    Pattern["Configured Path Pattern"] --> Tokenize["Tokenize Path"]
+    Tokenize --> Variants["Create Virtual Paths"]
+    Variants --> Set["Thread-Safe Multiset"]
+    EventPath["Observed Event Path"] --> Concrete["Create Concrete Path"]
+    Concrete --> Set
+    Set --> Match["Match or Reject"]

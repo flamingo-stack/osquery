@@ -1,0 +1,27 @@
+classDiagram
+    class CodeProfiler {
+        -names_ : vector~string~
+        -code_profiler_data_ : CodeProfilerData
+        +CodeProfiler(names : initializer_list~string~)
+        +~CodeProfiler()
+    }
+    class CodeProfilerData {
+        -rusage_data_ : Expected~rusage, RusageError~
+        -wall_time_ : steady_clock time_point
+        +getWallTime()
+        +takeRusageData()
+    }
+    class rusage {
+        +ru_maxrss
+        +ru_inblock
+        +ru_oublock
+        +ru_utime
+        +ru_stime
+    }
+    class timeval {
+        +tv_sec
+        +tv_usec
+    }
+    CodeProfiler *-- CodeProfilerData
+    CodeProfilerData --> rusage
+    rusage --> timeval

@@ -1,0 +1,9 @@
+flowchart LR
+    Input["Serialized Windows Shell Item"] --> Parser["Shell Item Parser Functions"]
+    Parser --> FileData["ShellFileEntryData"]
+    Parser --> Text["Decoded String"]
+    Parser --> TextList["Decoded String List"]
+    FileData --> Consumer["Higher-Level osquery Consumer"]
+    Text --> Consumer
+    TextList --> Consumer
+    System["osquery System Utilities"] --> Parser

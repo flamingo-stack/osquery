@@ -1,0 +1,10 @@
+flowchart LR
+    Current["Current Configuration"] --> Spec["config_def_tree_spec"]
+    Defaults["Definition Defaults"] --> Spec
+    Version["Target Version"] --> Spec
+    Spec --> View{{"Requested Tree View"}}
+    View --> Effective["Full Effective Tree"]
+    View --> Missing["Missing Settings"]
+    View --> Diff["Differences From Defaults"]
+    View --> Profiles["Profile-Capable Settings"]
+    View --> Output["config_write Output"]

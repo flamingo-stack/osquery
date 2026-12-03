@@ -1,0 +1,9 @@
+flowchart TD
+    Source["Windows user and group observations"] --> UserCache["UsersCache"]
+    Source --> GroupCache["GroupsCache"]
+    UserCache --> UserIndexes["UID and SID indexes"]
+    GroupCache --> GroupIndexes["GID, SID, and name indexes"]
+    UserCache --> UserQueries["User lookup operations"]
+    GroupCache --> GroupQueries["Group lookup operations"]
+    UserQueries --> Consumers["Windows system-table consumers"]
+    GroupQueries --> Consumers

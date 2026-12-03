@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Caller supplies enum value"] --> Invoke["Call EnumClassHash::operator()"]
+    Invoke --> Check["Evaluate std::is_enum"]
+    Check -->|"False"| Disabled["Substitution failure"]
+    Check -->|"True"| Cast["Cast enum to std::size_t"]
+    Cast --> Return["Return hash value"]
+    Return --> Use["Container uses hash value"]

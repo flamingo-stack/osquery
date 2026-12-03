@@ -1,0 +1,7 @@
+flowchart TD
+    Probe["Configured Probe"] --> Super["Superblock Detection"]
+    Probe --> Topo["Topology Detection"]
+    Probe --> Parts["Partition Detection"]
+    Super --> Values["NAME=value Results"]
+    Topo --> Geometry["Sector And Alignment Data"]
+    Parts --> Table["Partition Table And Entries"]

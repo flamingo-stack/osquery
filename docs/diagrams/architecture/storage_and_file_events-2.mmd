@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Registry as Event Subscriber Registry
+    participant Subscriber as Event Subscriber
+    participant Publisher as Darwin Event Publisher
+    participant Consumer as Event Consumer
+    Registry->>Subscriber: Construct registered subscriber
+    Subscriber->>Subscriber: Initialize lifecycle state
+    Subscriber->>Publisher: Create subscription context
+    Subscriber->>Publisher: Register callback
+    Publisher-->>Subscriber: Deliver operating-system event
+    Subscriber->>Subscriber: Build normalized row
+    Subscriber-->>Consumer: Add event row

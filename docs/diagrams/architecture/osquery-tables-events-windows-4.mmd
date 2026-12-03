@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Received
+    Received --> Parsed: event recognized
+    Received --> Invalid: event rejected
+    Parsed --> Accumulating: fragments incomplete
+    Parsed --> Complete: fragments complete
+    Accumulating --> Expired: retention exceeded
+    Complete --> RowGenerated: row generation succeeds
+    Complete --> Failed: row generation fails
+    Invalid --> [*]
+    Expired --> [*]
+    RowGenerated --> [*]
+    Failed --> [*]

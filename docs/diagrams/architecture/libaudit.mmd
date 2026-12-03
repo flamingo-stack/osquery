@@ -1,0 +1,7 @@
+flowchart TD
+    SourceData["Generated audit names and values"] --> Tables["Generated lookup tables"]
+    Tables --> Algorithms["Inline conversion helpers"]
+    Algorithms --> NameToValue["String to integer"]
+    Algorithms --> ValueToName["Integer to string"]
+    NameToValue --> Caller["Audit-library caller"]
+    ValueToName --> Caller

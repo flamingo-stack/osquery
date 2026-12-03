@@ -1,0 +1,8 @@
+flowchart TD
+    RawProcess["Raw Process ETW Record"] --> Filter["Check Supported Event and Version"]
+    Filter -->|"Unsupported"| Drop["Ignore Record"]
+    Filter -->|"Supported"| Decode["Decode Process Payload"]
+    Decode --> Aggregate["Aggregate Kernel and User Data"]
+    Aggregate --> Enrich["Update Token and Image Information"]
+    Enrich --> Cleanup["Clean Old Cache Entries"]
+    Cleanup --> Dispatch["Dispatch Process Event Context"]

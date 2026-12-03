@@ -1,0 +1,10 @@
+flowchart TD
+    Entry["genDNSResolvers"] --> Constraint{{"Namespace constraint?"}}
+    Constraint -->|"Yes"| Namespace["generateInNamespace"]
+    Constraint -->|"No"| Direct["genDNSResolversImpl"]
+    Namespace --> Init["res_init"]
+    Direct --> Init
+    Init --> State["Read __res_state"]
+    State --> Rows["Build resolver rows"]
+    Rows --> Close["res_close"]
+    Close --> Result["Return QueryData"]

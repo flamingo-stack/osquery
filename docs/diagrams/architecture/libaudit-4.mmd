@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Caller as Audit caller
+    participant Lookup as Libaudit lookup helper
+    participant Table as Generated tables
+    participant Strings as Shared string buffer
+    Caller->>Lookup: Request name or value conversion
+    Lookup->>Table: Search offsets and integer values
+    Table-->>Lookup: Matching entry or no match
+    Lookup->>Strings: Resolve matching offset
+    Strings-->>Lookup: String pointer when applicable
+    Lookup-->>Caller: Converted value or failure result

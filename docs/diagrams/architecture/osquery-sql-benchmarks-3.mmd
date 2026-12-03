@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Runner as "Google Benchmark Runner"
+    participant Case as "Benchmark Function"
+    participant Registry as "Table Registry"
+    participant SQLite as "SQLite Database"
+    participant Table as "Virtual Table Plugin"
+    Runner->>Case: Start benchmark state
+    Case->>Registry: Register synthetic table
+    Case->>Registry: Request columns
+    Case->>SQLite: Create or obtain connection
+    Case->>SQLite: Attach virtual table
+    loop Each measured iteration
+        Case->>SQLite: Execute SELECT query
+        SQLite->>Table: Generate or yield rows
+        Table-->>SQLite: Return query rows
+        SQLite-->>Case: Return QueryData
+        Case->>SQLite: Clear affected tables
+    end
+    Case-->>Runner: Report measurements

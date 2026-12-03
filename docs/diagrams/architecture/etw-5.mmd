@@ -1,0 +1,6 @@
+flowchart TD
+    RawDns["Raw DNS ETW Record"] --> DnsPre["DNS Provider Pre-Processor"]
+    DnsPre --> DnsData["EtwDnsRequestData"]
+    DnsData --> Volume["Resolve Volume and Process Context"]
+    Volume --> User["Resolve User Name from SID"]
+    User --> DnsDispatch["Dispatch DNS Event Context"]

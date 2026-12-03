@@ -1,0 +1,5 @@
+flowchart TD
+    Raw["SMBIOS Bit Field"] --> Bits["Inspect Set Bit Positions"]
+    Bits --> Map["Apply Family-Specific Lookup Map"]
+    Map --> Joined["Build Readable Representation"]
+    Joined --> Row["Store In QueryData Row"]

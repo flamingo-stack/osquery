@@ -1,0 +1,11 @@
+flowchart LR
+    QueryEngine["Osquery Query Engine"] --> TableGenerators["POSIX Table Generators"]
+    TableGenerators --> SessionAPI["utmpx Session APIs"]
+    TableGenerators --> HistoryFS["User Home History Files"]
+    TableGenerators --> ResourceAPI["getrlimit Resource API"]
+    CertificateTable["Certificate Table"] --> CertificateUtils["OpenSSL Certificate Utilities"]
+    CertificateUtils --> OpenSSL["OpenSSL X.509 APIs"]
+    SessionAPI --> SessionRows["Session Rows"]
+    HistoryFS --> HistoryRows["History Rows"]
+    ResourceAPI --> LimitRows["Limit Rows"]
+    CertificateUtils --> CertificateRows["Certificate Attributes"]

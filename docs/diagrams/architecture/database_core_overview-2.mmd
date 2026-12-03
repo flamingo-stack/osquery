@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Caller
+    participant Core as "Database Core"
+    participant Registry
+    participant Plugin
+
+    Caller->>Core: set or get domain and key
+    Core->>Core: validate initialization and domain
+    Core->>Registry: dispatch action
+    Registry->>Plugin: invoke plugin method
+    Plugin-->>Registry: status and value
+    Registry-->>Core: result
+    Core-->>Caller: result

@@ -1,0 +1,10 @@
+flowchart LR
+    Core["osquery Core"] --> Manager["Extension Manager"]
+    Manager --> Registry["Registry Factory"]
+    Registry --> Routes["Extension Route Table"]
+    Manager --> ExtA["Extension A"]
+    Manager --> ExtB["Extension B"]
+    Routes --> ExtA
+    Routes --> ExtB
+    ExtA -->|"SQL and metadata requests"| Manager
+    ExtB -->|"SQL and metadata requests"| Manager

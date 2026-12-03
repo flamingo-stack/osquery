@@ -1,0 +1,10 @@
+flowchart LR
+    DiskArbitration["Disk Arbitration Publisher"] --> DiskSubscriber["DiskEventSubscriber"]
+    FSEvents["FSEvents Publisher"] --> FileSubscriber["FileEventSubscriber"]
+    Config["osquery Configuration"] --> FileSubscriber
+    DiskSubscriber --> DiskRows["Disk Event Rows"]
+    FileSubscriber --> FileRows["File Event Rows"]
+    FileSubscriber --> FileMetadata["File Metadata And Hash Enrichment"]
+    FileMetadata --> FileRows
+    Registry["Event Subscriber Registry"] --> DiskSubscriber
+    Registry --> FileSubscriber

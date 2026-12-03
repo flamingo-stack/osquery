@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Parser as "Augeas Parser"
+    participant Init as "augl_init_lexer"
+    participant Scanner as "Flex Scanner"
+    participant File as "FILE Stream"
+    participant Close as "augl_close_lexer"
+
+    Parser->>Init: Provide parser state and scanner handle
+    Init->>File: Open configuration filename
+    Init->>Scanner: Initialize scanner and assign input stream
+    Scanner->>Scanner: Tokenize configuration input
+    Scanner->>Close: End of input or scanner error
+    Close->>Scanner: Read current input stream
+    Close->>File: Close stream when present
+    Close->>Scanner: Clear input stream handle

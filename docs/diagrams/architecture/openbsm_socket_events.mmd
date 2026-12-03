@@ -1,0 +1,7 @@
+flowchart LR
+    Audit["Darwin OpenBSM Audit"] --> Publisher["OpenBSM Event Publisher"]
+    Publisher --> Subscriber["OpenBSM Network Subscriber"]
+    Subscriber --> Decoder["Token Decoder"]
+    Decoder --> Row["Normalized Event Row"]
+    Row --> Store["osquery Event Storage"]
+    Flags["Audit Configuration Flags"] --> Subscriber

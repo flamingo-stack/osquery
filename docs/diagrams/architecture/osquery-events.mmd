@@ -1,0 +1,11 @@
+flowchart LR
+    Config["Events Configuration"] --> Factory["Event Factory"]
+    Schedule["Scheduled Queries"] --> Factory
+    Factory --> Publisher["Event Publisher"]
+    Publisher --> Subscription["Subscription"]
+    Subscription --> Callback["Event Callback"]
+    Callback --> Subscriber["Event Subscriber"]
+    Subscriber --> Database["Event Backing Store"]
+    Query["SQL Query"] --> Subscriber
+    Subscriber --> Rows["Virtual Table Rows"]
+    PathSet["Patterned Path Set"] --> Subscription

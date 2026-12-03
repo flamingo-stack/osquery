@@ -1,0 +1,6 @@
+flowchart LR
+    Build["x86_64 CMake build"] --> Header["Generated gcrypt.h"]
+    Header --> ABI["x86_64 Libgcrypt ABI"]
+    Header --> ErrorHeader["gpg-error.h declarations"]
+    ABI --> Consumers["Compiled osquery consumers"]
+    Consumers --> Handles["Opaque cryptographic handles"]

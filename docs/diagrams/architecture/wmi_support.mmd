@@ -1,0 +1,13 @@
+flowchart TD
+    Consumer["Windows Table Consumer"] --> Request["WmiRequest"]
+    Request --> Locator["IWbemLocator"]
+    Request --> Services["IWbemServices"]
+    Request --> Enumerator["IEnumWbemClassObject"]
+    Enumerator --> Result["WmiResultItem"]
+    Result --> Conversion["Typed Property Conversion"]
+    Consumer --> Args["WmiMethodArgs"]
+    Args --> Method["WmiRequest::ExecMethod"]
+    Method --> Services
+    Result --> Deleter["WmiObjectDeleter"]
+    Request --> Deleter
+    Deleter --> Com["IUnknown::Release"]

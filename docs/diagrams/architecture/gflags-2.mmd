@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Main as "Application startup"
+    participant Registry as "Flag registry"
+    participant Parser as "Gflags parser"
+    participant Report as "Help and version reporting"
+    participant Services as "Osquery services"
+
+    Main->>Registry: Register DEFINE_* flags
+    Main->>Parser: SetUsageMessage and SetVersionString
+    Main->>Parser: ParseCommandLineFlags
+    Parser->>Registry: Resolve names and convert values
+    Registry-->>Parser: Current values and validation results
+    Parser->>Report: Handle help or version flags
+    Parser-->>Main: First non-flag argument index
+    Main->>Services: Start with parsed configuration

@@ -1,0 +1,10 @@
+flowchart LR
+    Constraints["Query constraints"] --> PathExpand["Expand path equality and LIKE"]
+    Constraints --> DirExpand["Expand directory equality and LIKE"]
+    PathExpand --> PathRows["Generate row for each resolved path"]
+    DirExpand --> Readable{{"Readable directory?"}}
+    Readable -->|"No"| Skip["Skip directory"]
+    Readable -->|"Yes"| Iterate["Iterate immediate entries"]
+    Iterate --> EntryRows["Generate row for each entry"]
+    PathRows --> Output["QueryData"]
+    EntryRows --> Output

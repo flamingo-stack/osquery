@@ -1,0 +1,16 @@
+flowchart TD
+    SafariStart["Start Safari Extension Scan"] --> UserContext{{"User Context Available?"}}
+    UserContext -->|"No"| SafariStop["Return No Rows"]
+    UserContext -->|"Yes"| Apps["Enumerate /Applications"]
+    Apps --> Exclude["Exclude Xcode and Safari"]
+    Exclude --> PlistPaths["Resolve .appex Info.plist Paths"]
+    PlistPaths --> SafariCheck{{"Safari Extension Point?"}}
+    SafariCheck -->|"No"| MoreApps["Continue Discovery"]
+    SafariCheck -->|"Yes"| Store["Store Sandboxed Extension Data"]
+    Store --> Registry["Read User App and Web Extension Registries"]
+    Registry --> Match{{"Identifier Matches?"}}
+    Match -->|"No"| MoreUsers["Continue User Processing"]
+    Match -->|"Yes"| SafariRow["Emit User-Scoped Row"]
+    SafariRow --> MoreUsers
+    MoreApps --> MoreUsers
+    MoreUsers --> SafariEnd["Finish"]

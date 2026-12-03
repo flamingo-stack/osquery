@@ -1,0 +1,7 @@
+flowchart LR
+    Config["Source Repository"] --> Source["Source Issue Endpoint"]
+    Config2["Destination Repository"] --> Destination["Destination Issue Endpoint"]
+    Source --> Listing["Issue Listing"]
+    Destination --> Creation["Issue Creation"]
+    Token["GitHub Token"] --> Listing
+    Token --> Creation

@@ -1,0 +1,11 @@
+flowchart LR
+    Definitions["DEFINE_* macros"] --> Registry["Flag registration"]
+    Arguments["argc and argv"] --> Parser["Command-line parser"]
+    Environment["Environment variables"] --> Values["Typed flag values"]
+    Registry --> Values
+    Parser --> Values
+    Values --> Access["Direct or programmatic access"]
+    Values --> Metadata["CommandLineFlagInfo"]
+    Metadata --> Reporting["Usage and diagnostics"]
+    Access --> Validators["Registered validators"]
+    Validators --> Values

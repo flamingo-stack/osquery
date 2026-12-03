@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Table as "Networking Table"
+    participant Proxy as "iptables Proxy"
+    participant Iptc as "libiptc"
+
+    Table->>Proxy: Initialize selected table
+    Proxy->>Iptc: iptc_init
+    Table->>Proxy: Enumerate first chain
+    Proxy->>Iptc: iptc_first_chain and iptc_get_policy
+    Iptc-->>Proxy: Chain policy and counters
+    Proxy-->>Table: iptcproxy_chain
+    Table->>Proxy: Enumerate rules
+    Proxy->>Iptc: iptc_first_rule or iptc_next_rule
+    Iptc-->>Proxy: Raw ipt_entry
+    Proxy-->>Table: Parsed iptcproxy_rule
+    Table->>Proxy: Release handle
+    Proxy->>Iptc: iptc_free

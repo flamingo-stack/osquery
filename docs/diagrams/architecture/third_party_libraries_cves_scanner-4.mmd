@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Scanner
+    participant GitHubAPI
+    participant GitHub
+    Scanner->>GitHubAPI: Retrieve open issues with security labels
+    GitHubAPI->>GitHub: Request recent open issues
+    GitHub-->>GitHubAPI: Return issue batches
+    GitHubAPI-->>Scanner: Return issue batches
+    Scanner->>Scanner: Extract existing CVE identifiers
+    Scanner->>GitHubAPI: Create issue for each new actionable CVE
+    GitHubAPI->>GitHub: Submit issue and labels
+    GitHub-->>GitHubAPI: Return creation result
+    GitHubAPI-->>Scanner: Report success or exception

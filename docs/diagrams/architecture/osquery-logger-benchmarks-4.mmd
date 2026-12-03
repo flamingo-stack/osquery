@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Case as "String Benchmark"
+    participant Registry as "Logger Registry"
+    participant Logger as "Osquery Logger"
+    participant Dummy as "Dummy Logger Plugin"
+    Case->>Case: Enable logging
+    Case->>Registry: Add and activate dummy plugin
+    loop Benchmark iterations
+        Case->>Logger: logString(format, value)
+        Logger->>Dummy: logString("{}", "")
+        Dummy-->>Logger: Status success
+    end
+    Case->>Registry: Restore previous active logger
+    Case->>Case: Disable logging

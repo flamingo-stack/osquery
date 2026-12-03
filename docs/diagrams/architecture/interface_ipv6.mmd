@@ -1,0 +1,10 @@
+flowchart TD
+    Query["IPv6 table query"] --> Discover["Discover interfaces"]
+    Discover --> Generate["Generate one row per interface"]
+    Generate --> Socket["Open IPv6 datagram socket"]
+    Socket --> Ioctl["Read SIOCGIFINFO_IN6"]
+    Ioctl --> Hop["Use interface hop limit"]
+    Ioctl --> Fallback["Read default hop limit from sysctl"]
+    Hop --> Settings["Read host IPv6 settings"]
+    Fallback --> Settings
+    Settings --> Emit["Emit QueryData row"]

@@ -1,0 +1,11 @@
+flowchart TD
+    HeaderRequest["Header request"] --> CapabilityBranch["Generated capability branch"]
+    CapabilityBranch --> SystemBranch["System declaration available"]
+    CapabilityBranch --> ReplacementBranch["Replacement required"]
+    CapabilityBranch --> WarningBranch["POSIX portability check"]
+    SystemBranch --> SysAlias["_GL_CXXALIAS_SYS"]
+    ReplacementBranch --> RplAlias["_GL_CXXALIAS_RPL"]
+    WarningBranch --> CompilerWarning["_GL_WARN_ON_USE"]
+    SysAlias --> CallerView["Portable caller-facing declaration"]
+    RplAlias --> CallerView
+    CompilerWarning --> CallerView

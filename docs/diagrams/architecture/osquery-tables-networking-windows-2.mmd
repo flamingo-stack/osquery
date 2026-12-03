@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Query as "osquery query"
+    participant Generator as "Table generator"
+    participant Policy as "INetFwPolicy2"
+    participant Collection as "INetFwRules"
+    participant Enum as "IEnumVARIANT"
+    participant Rule as "INetFwRule"
+
+    Query->>Generator: Request firewall rows
+    Generator->>Policy: CoCreateInstance
+    Policy->>Collection: get_Rules
+    Collection->>Enum: get__NewEnum and QueryInterface
+    loop For each firewall rule
+        Enum->>Rule: Next and QueryInterface
+        Rule-->>Generator: Rule properties
+    end
+    Generator-->>Query: QueryData rows

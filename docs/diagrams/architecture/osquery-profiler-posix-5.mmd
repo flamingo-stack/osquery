@@ -1,0 +1,6 @@
+flowchart LR
+    Names["Metric Names"] --> Entity["name plus metric suffix"]
+    Value["Calculated Value"] --> Record["monitoring::record"]
+    Entity --> Record
+    Record --> Minimum["Minimum Pre-Aggregation"]
+    Record --> Sum["Sum Pre-Aggregation"]

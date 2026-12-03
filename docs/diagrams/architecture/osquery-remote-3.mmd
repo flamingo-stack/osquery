@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Caller
+    participant Client
+    participant Resolver
+    participant Server
+    participant Timer
+    Caller->>Client: get(request)
+    Client->>Timer: Start operation deadline
+    Client->>Resolver: Resolve host and port
+    Resolver-->>Client: Resolved endpoints
+    Client->>Server: Connect TCP socket
+    Client->>Server: Optional TLS handshake
+    Client->>Server: Write HTTP request
+    Server-->>Client: Read HTTP response
+    Client->>Timer: Cancel deadline
+    Client-->>Caller: Return Response

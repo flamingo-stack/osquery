@@ -1,0 +1,8 @@
+flowchart LR
+    Remote["Distributed Service"] -->|"Work JSON"| Plugin["Distributed Plugin"]
+    Plugin -->|"getQueries"| Coordinator["Distributed Coordinator"]
+    Coordinator -->|"SQL"| Engine["SQL Engine"]
+    Engine -->|"Rows and Status"| Coordinator
+    Coordinator -->|"Result JSON"| Plugin
+    Plugin -->|"writeResults"| Remote
+    Coordinator --> State["Query State and Performance"]

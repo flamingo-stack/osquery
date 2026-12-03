@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Query as "Query Engine"
+    participant Generator as "Table Generator"
+    participant Native as "POSIX or OpenSSL API"
+    participant Rows as "Query Rows"
+
+    Query->>Generator: Invoke table generation
+    Generator->>Native: Enumerate or inspect native data
+    Native-->>Generator: Native records or attributes
+    Generator->>Generator: Normalize fields and handle failures
+    Generator-->>Rows: Append or yield normalized row
+    Rows-->>Query: Return table result

@@ -1,0 +1,11 @@
+flowchart TD
+    Start["Start Route Query"] --> Open["Open NETLINK_ROUTE Socket"]
+    Open --> Request["Send RTM_GETROUTE Dump"]
+    Request --> Poll["Poll With Five Second Limit"]
+    Poll --> Validate["Validate Netlink Header"]
+    Validate --> Match["Match Sequence and Process ID"]
+    Match --> Attributes["Parse Route Attributes"]
+    Attributes --> Row["Build Osquery Row"]
+    Row --> More{{"More Messages?"}}
+    More -->|"yes"| Poll
+    More -->|"no"| Close["Close Socket and Return Rows"]

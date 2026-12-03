@@ -1,0 +1,9 @@
+flowchart TD
+    QueryEngine["Osquery query engine"] --> TableGenerator["genVSCodeExtensions"]
+    TableGenerator --> UserContext["usersFromContext"]
+    UserContext --> ConfigSet["Deduplicated ConfDir set"]
+    ConfigSet --> InventoryPath["extensions/extensions.json"]
+    InventoryPath --> FileSystem["Filesystem helpers"]
+    FileSystem --> JsonParser["JSON parser"]
+    JsonParser --> RowBuilder["Extension row builder"]
+    RowBuilder --> QueryResults["QueryData results"]

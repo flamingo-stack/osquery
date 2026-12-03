@@ -1,0 +1,12 @@
+flowchart TD
+    Query["SQL query for python_packages"] --> Generator["genPythonPackages"]
+    Generator --> Namespace["Namespace handling"]
+    Namespace --> Implementation["genPythonPackagesImpl"]
+    Implementation --> SystemPaths["System site-package paths"]
+    Implementation --> UserPaths["User path discovery"]
+    Implementation --> PlatformPaths["Platform-specific paths"]
+    SystemPaths --> DirectoryScan["Directory scanning"]
+    UserPaths --> DirectoryScan
+    PlatformPaths --> DirectoryScan
+    DirectoryScan --> Metadata["METADATA or PKG-INFO"]
+    Metadata --> Rows["QueryData rows"]

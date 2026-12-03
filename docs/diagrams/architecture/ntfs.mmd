@@ -1,0 +1,9 @@
+flowchart LR
+    Journal["Windows NTFS USN Journal"] --> Reader["USNJournalReader service"]
+    Reader --> Context["USNJournalReaderContext"]
+    Context --> Publisher["NTFSEventPublisher"]
+    Publisher --> Resolve["Path resolution and rename correlation"]
+    Resolve --> Filter["Subscription filtering"]
+    Filter --> EventContext["NTFSEventContext"]
+    EventContext --> Subscribers["osquery event subscribers"]
+    Publisher --> Volumes["VolumeData and drive handles"]

@@ -1,0 +1,10 @@
+flowchart TD
+    Context["Query Context"] --> UserRows["Users With Home Directories"]
+    UserRows --> FileSet["Known History Files"]
+    FileSet --> Reader["Filesystem Chunk Reader"]
+    Reader --> Buffer["HistoryState Buffer"]
+    Buffer --> Lines["Complete Lines"]
+    Lines --> Timestamp["Bash or Z Shell Timestamp Detection"]
+    Timestamp --> Row["Yield Command Row"]
+    FileSet --> Sessions["Bash Session History Patterns"]
+    Sessions --> Reader

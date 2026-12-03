@@ -1,0 +1,18 @@
+flowchart LR
+    QueryContext["Query Context"] --> Users["User Information"]
+    Users --> Paths["Browser Profile Paths"]
+    Paths --> Snapshot["Profile Snapshot"]
+    Snapshot --> Parse["JSON And Manifest Parsing"]
+    Parse --> Normalize["Normalized Chrome Profiles"]
+    Normalize --> Tables["Consuming Osquery Tables"]
+
+    subgraph discovery["Discovery And Capture"]
+        Users
+        Paths
+        Snapshot
+    end
+
+    subgraph processing["Parsing And Normalization"]
+        Parse
+        Normalize
+    end

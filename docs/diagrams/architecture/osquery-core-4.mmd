@@ -1,0 +1,10 @@
+flowchart LR
+    Statement["SQLite statement"] --> Planner["SQLite virtual-table planner"]
+    Planner --> Context["QueryContext"]
+    Context --> Constraints["ConstraintList values"]
+    Context --> Columns["Used columns"]
+    Context --> Cache["Optional table cache"]
+    Constraints --> Plugin["TablePlugin::generate or generator"]
+    Columns --> Plugin
+    Cache --> Plugin
+    Plugin --> Result["QueryData rows"]

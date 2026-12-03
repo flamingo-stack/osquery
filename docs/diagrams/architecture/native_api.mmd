@@ -1,0 +1,8 @@
+flowchart TD
+    Consumer["Windows Consumer"] --> Contracts["Native Api Declarations"]
+    Contracts --> Structs["ABI-Compatible Structures"]
+    Contracts --> Enums["Information Class Enumerations"]
+    Contracts --> Signatures["Native Routine Signatures"]
+    Signatures --> Windows["Windows Native API"]
+    Windows --> Buffers["Returned Information Buffers"]
+    Buffers --> Structs

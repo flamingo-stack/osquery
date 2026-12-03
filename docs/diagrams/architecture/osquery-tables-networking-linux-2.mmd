@@ -1,0 +1,8 @@
+flowchart LR
+    Module["Osquery Tables Networking Linux"] --> Inet["inet_diag.h"]
+    Module --> IptcHeader["iptc_proxy.h"]
+    Module --> IptcSource["iptc_proxy.c"]
+    Module --> RouteSource["routes.cpp"]
+    IptcHeader --> IptcSource
+    RouteSource --> NetlinkApi["Linux Netlink and rtnetlink APIs"]
+    IptcSource --> IptcApi["libiptc API"]

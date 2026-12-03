@@ -1,0 +1,8 @@
+flowchart LR
+    User["User or system account"] --> Root["Installation root"]
+    Root --> Version["Optional Python version directory"]
+    Version --> Site["site-packages or dist-packages"]
+    Site --> Info[".dist-info or .egg-info"]
+    Info --> File["METADATA or PKG-INFO"]
+    File --> Parse["Recognized metadata fields"]
+    Parse --> Row["python_packages row"]

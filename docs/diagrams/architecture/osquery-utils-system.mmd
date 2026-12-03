@@ -1,0 +1,13 @@
+flowchart TD
+    Callers["Osquery callers"] --> TimeApi["Shared time API"]
+    Callers --> UptimeApi["Uptime API"]
+    Callers --> HostApi["POSIX host identity helpers"]
+    TimeApi --> PosixTime["POSIX time implementation"]
+    TimeApi --> WindowsTime["Windows time implementation"]
+    UptimeApi --> UptimeImpl["Platform uptime implementation"]
+    HostApi --> PosixResolver["POSIX hostname and resolver APIs"]
+    PosixTime --> PosixClock["POSIX C time APIs"]
+    WindowsTime --> WindowsClock["Windows time APIs"]
+    UptimeImpl --> DarwinBoot["macOS boot-time API"]
+    UptimeImpl --> LinuxInfo["Linux system-info API"]
+    UptimeImpl --> WindowsTicks["Windows tick-count API"]

@@ -1,0 +1,5 @@
+flowchart TD
+    EnumValue["Enum class value"] --> Validate["Check std::is_enum"]
+    Validate -->|"Valid enum type"| Convert["Explicit static_cast"]
+    Convert --> SizeValue["std::size_t result"]
+    Validate -->|"Other type"| Reject["Template not enabled"]

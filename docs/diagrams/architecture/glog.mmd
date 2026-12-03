@@ -1,0 +1,10 @@
+flowchart LR
+    Caller["osquery C++ caller"] --> Macros["LOG, CHECK, VLOG, PLOG macros"]
+    Macros --> Message["google::LogMessage"]
+    Message --> Severity["Severity and filtering"]
+    Severity --> Files["File loggers"]
+    Severity --> Stderr["stderr"]
+    Severity --> Syslog["syslog path"]
+    Severity --> Sink["LogSink consumers"]
+    Message --> Capture["String or vector capture"]
+    Message --> Failure["Fatal and signal diagnostics"]

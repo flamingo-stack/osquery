@@ -1,0 +1,7 @@
+flowchart LR
+    Path["Filesystem path"] --> Open["File input"]
+    Open --> Chunks["Content chunks"]
+    Chunks --> One["Single algorithm context"]
+    Chunks --> Many["Multiple algorithm contexts"]
+    One --> OneDigest["Hex digest string"]
+    Many --> Results["MultiHashes"]

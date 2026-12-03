@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant Caller
+    participant Sexp as S-expression API
+    participant PK as Public-key API
+    Caller->>Sexp: Build or scan key and data expressions
+    Sexp-->>Caller: gcry_sexp_t objects
+    Caller->>PK: Encrypt, decrypt, sign, verify, or generate
+    PK-->>Caller: Result expression or error
+    Caller->>Sexp: Extract data, MPI values, or strings
+    Caller->>Sexp: Release expressions and extracted values

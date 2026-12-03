@@ -1,0 +1,35 @@
+classDiagram
+    class User {
+        uint32 generation
+        uint32 uid
+        uint32 gid
+        string sid
+        string username
+        string description
+        string type
+        string directory
+    }
+    class Group {
+        uint32 generation
+        uint32 gid
+        string sid
+        string groupname
+        string comment
+    }
+    class UsersCache {
+        vector~User~ cached_users_
+        multimap~DWORD, size_t~ uid_cache_index_
+        map~string, size_t~ sid_cache_index_
+        atomic~uint32~ current_generation_
+        mutex cache_mutex_
+    }
+    class GroupsCache {
+        vector~Group~ cached_groups_
+        multimap~DWORD, size_t~ gid_cache_index_
+        map~string, size_t~ sid_cache_index_
+        map~string, size_t~ name_cache_index_
+        atomic~uint32~ current_generation_
+        mutex cache_mutex_
+    }
+    UsersCache --> User
+    GroupsCache --> Group

@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller
+    participant Init as Augeas Init Helper
+    participant Flex as Flex Scanner
+    participant Parser
+    participant Close as Augeas Close Helper
+
+    Caller->>Init: Provide struct state
+    Init->>Init: Open state.info.filename
+    Init->>Flex: Create reentrant scanner
+    Init->>Flex: Attach state as yyextra
+    Init->>Flex: Attach file stream as yyin
+    Caller->>Flex: Request next token
+    Flex->>Parser: Return token, value, and location
+    Parser->>Flex: Request more tokens
+    Flex->>Close: Handle end of input
+    Close->>Flex: Close yyin and clear stream

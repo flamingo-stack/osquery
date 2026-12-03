@@ -1,0 +1,8 @@
+flowchart TD
+    Consumer["Augeas or osquery C and C++ code"] --> Wrapper["Generated Gnulib compatibility headers"]
+    Wrapper --> StatHeader["sys/stat.h compatibility layer"]
+    Wrapper --> TypesHeader["sys/types.h compatibility layer"]
+    StatHeader --> NativeStat["Native system sys/stat.h"]
+    TypesHeader --> NativeTypes["Native system sys/types.h"]
+    StatHeader --> MetadataAPI["stat, lstat, fstat, and metadata macros"]
+    TypesHeader --> InodeType["ino_t and rpl_ino_t type compatibility"]

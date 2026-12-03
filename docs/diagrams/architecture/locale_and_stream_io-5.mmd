@@ -1,0 +1,6 @@
+flowchart TD
+    ObstackRegion["Obstack region in generated stdio.h"] --> FeatureGate{{"Obstack module enabled?"}}
+    FeatureGate -->|"no in this build"| NoObstack["No active obstack declarations"]
+    FeatureGate -->|"yes in another generation"| ObstackDeclarations["obstack_printf and obstack_vprintf aliases"]
+    NoObstack --> StandardStdio["Other active stdio declarations remain available"]
+    ObstackDeclarations --> StandardStdio

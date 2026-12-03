@@ -1,0 +1,10 @@
+flowchart TD
+    Start["Include sys/time.h"] --> Guard{"System header already active?"}
+    Guard -->|"yes"| Delegate["include_next sys/time.h"]
+    Guard -->|"no"| Delegate
+    Delegate --> Wrapper["Activate Gnulib wrapper guard"]
+    Wrapper --> Fallback{"Fallback timeval enabled?"}
+    Fallback -->|"no"| Native["Use platform timeval"]
+    Fallback -->|"yes"| Compat["Declare compatible timeval"]
+    Native --> Result["Expose time declarations"]
+    Compat --> Result

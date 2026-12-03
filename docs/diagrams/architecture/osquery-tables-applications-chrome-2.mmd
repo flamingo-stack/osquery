@@ -1,0 +1,8 @@
+flowchart TD
+    Profile["Candidate Profile"] --> Config["Read Preferences And Secure Preferences"]
+    Profile --> ExtensionDir["Enumerate Extensions Directory"]
+    ExtensionDir --> Unreferenced["Initially Unreferenced Extensions"]
+    Config --> ReferencedPaths["Referenced Extension Paths"]
+    ReferencedPaths --> Reclassify["Move Or Read Referenced Extensions"]
+    Unreferenced --> Reclassify
+    Reclassify --> Snapshot["Chrome Profile Snapshot"]

@@ -1,0 +1,13 @@
+flowchart LR
+    Certificate["X509 Certificate"] --> Digest["Digest and Identifier Helpers"]
+    Certificate --> Names["Issuer Subject and CN Helpers"]
+    Certificate --> Keys["Key Algorithm and Strength Helpers"]
+    Certificate --> Usage["CA and Key Usage Helpers"]
+    Certificate --> Validity["ASN.1 Validity Helpers"]
+    Validity --> Print["ASN1_TIME_print"]
+    Print --> Parse["POSIX strptime and mktime"]
+    Digest --> Output["Optional Normalized Strings"]
+    Names --> Output
+    Keys --> Output
+    Usage --> Output
+    Parse --> Epoch["Epoch Timestamps"]

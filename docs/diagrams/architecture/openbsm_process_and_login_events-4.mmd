@@ -1,0 +1,13 @@
+flowchart TD
+    Event["OpenBSM Process Event"] --> Dispatch["Dispatch By Audit Event ID"]
+    Dispatch --> Exec{"Exec Or Spawn?"}
+    Dispatch --> Fork{"Fork Variant?"}
+    Dispatch --> Exit{"Exit?"}
+    Exec --> Decode["Decode Tokens And Build Row"]
+    Decode --> Parent["Attach Parent PID Or -1"]
+    Parent --> Add["Add Process Row"]
+    Fork --> Capture["Capture Parent And Child PIDs"]
+    Capture --> Success{"Fork Succeeded?"}
+    Success -->|"Yes"| Store["Store PID Mapping"]
+    Success -->|"No"| Ignore["Ignore Failed Fork"]
+    Exit --> Remove["Remove PID Mapping"]

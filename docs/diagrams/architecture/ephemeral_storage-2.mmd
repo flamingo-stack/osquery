@@ -1,0 +1,7 @@
+flowchart LR
+    Scanner["Scanner Handle"] --> GetInput["augl_get_in"]
+    GetInput --> Decision{{"Input Stream Present?"}}
+    Decision -->|"No"| Return["Return"]
+    Decision -->|"Yes"| CloseFile["fclose"]
+    CloseFile --> ClearInput["augl_set_in(NULL)"]
+    ClearInput --> Return

@@ -1,0 +1,6 @@
+flowchart LR
+    Platform["macOS system headers"] --> Include["Generated time headers"]
+    Include --> Types["timeval, timespec, tm"]
+    Include --> Check["time_t integral check"]
+    Include --> Consumers["Augeas and Gnulib consumers"]
+    Config["Gnulib configuration macros"] --> Include

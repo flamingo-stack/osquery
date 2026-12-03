@@ -1,0 +1,11 @@
+flowchart LR
+    QueryEngine["osquery query engine"] --> InterfaceTables["Interface table generators"]
+    QueryEngine --> ResolverTable["DNS resolver table generator"]
+    InterfaceTables --> IfAddrs["getifaddrs"]
+    InterfaceTables --> PlatformIO["Platform ioctl and sysfs APIs"]
+    ResolverTable --> ResolverState["libresolv default state"]
+    InterfaceTables --> Conversion["Networking conversion utilities"]
+    ResolverTable --> Conversion
+    Conversion --> QueryRows["Normalized query rows"]
+    PlatformIO --> QueryRows
+    ResolverState --> QueryRows

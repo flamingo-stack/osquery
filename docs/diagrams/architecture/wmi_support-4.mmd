@@ -1,0 +1,6 @@
+flowchart TD
+    Target["Target WmiResultItem"] --> Execute["WmiRequest::ExecMethod"]
+    Arguments["WmiMethodArgs"] --> Execute
+    Execute --> Services["IWbemServices"]
+    Services --> Output["Output WmiResultItem"]
+    Execute --> ResultStatus["Status"]

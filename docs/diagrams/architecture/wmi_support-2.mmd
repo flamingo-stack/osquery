@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Consumer as Windows Table Consumer
+    participant Request as WmiRequest
+    participant Locator as WMI Locator
+    participant Services as WMI Services
+    participant Enum as WMI Enumerator
+    participant Item as WmiResultItem
+
+    Consumer->>Request: CreateWmiRequest(query, namespace)
+    Request->>Locator: Create WMI connection
+    Locator-->>Request: IWbemServices
+    Request->>Services: Execute query
+    Services-->>Request: IEnumWbemClassObject
+    loop Read result objects
+        Request->>Enum: Request next object
+        Enum-->>Request: IWbemClassObject
+        Request->>Item: Wrap object with unique ownership
+    end
+    Enum-->>Request: Enumeration HRESULT
+    Request-->>Consumer: Results, status, and enum result

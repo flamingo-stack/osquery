@@ -1,0 +1,13 @@
+flowchart LR
+    Start["Requested Path"] --> Open["Create Or Open File"]
+    Open -->|"failure"| OpenError["IOError, AccessDenied, or MemoryAllocationFailure"]
+    Open --> Lock["Acquire Lock"]
+    Lock -->|"failure"| LockError["Busy or IOError"]
+    Lock --> Write["Persist Process Identifier"]
+    Write -->|"failure"| WriteError["IOError or AccessDenied"]
+    Write --> Active["Managed Pidfile"]
+    Active --> Cleanup["Close And Destroy"]
+    ReadPath["Read Path"] --> ReadContent["Read Text"]
+    ReadContent --> Parse["Validate Process Identifier"]
+    Parse -->|"invalid"| ParseError["InvalidProcessID"]
+    Parse -->|"valid"| ProcessID["uint64_t Process Identifier"]

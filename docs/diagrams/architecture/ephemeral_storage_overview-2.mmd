@@ -1,0 +1,6 @@
+flowchart LR
+    Request["Database Request"] --> DomainLookup["Find Domain"]
+    DomainLookup --> KeyIteration["Iterate Ordered Keys"]
+    KeyIteration --> Prefix["Apply Prefix or Range"]
+    Prefix --> Limit["Apply Maximum"]
+    Limit --> Result["Return Status and Keys"]

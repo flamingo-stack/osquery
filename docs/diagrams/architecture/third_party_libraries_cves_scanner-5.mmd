@@ -1,0 +1,16 @@
+flowchart TD
+    Args["Parse command-line arguments"] --> Path["Validate manifest path"]
+    Path --> Load["Load JSON manifest"]
+    Load --> Format["Validate manifest format"]
+    Format --> Iterate["Iterate selected libraries"]
+    Iterate --> Exclude["Skip libraries without CPE"]
+    Exclude --> Search["Query NVD with retry handling"]
+    Search --> Convert["Sort and normalize CVEs"]
+    Convert --> Collect["Collect findings and ignored identifiers"]
+    Collect --> Print["Print grouped report"]
+    Print --> Create{"Issue creation enabled?"}
+    Create -->|"No"| Exit["Exit successfully"]
+    Create -->|"Yes"| Auth["Resolve GitHub token"]
+    Auth --> Existing["Load existing open CVE issues"]
+    Existing --> New["Create missing actionable issues"]
+    New --> Status["Return issue creation status"]

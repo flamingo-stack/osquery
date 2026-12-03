@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Augeas as "Augeas Translation Unit"
+    participant Wrapper as "Generated Gnulib Wrapper"
+    participant System as "Linux Aarch64 System Header"
+    participant Compiler as "C or C++ Compiler"
+
+    Augeas->>Wrapper: Include locale, I/O, time, or file header
+    Wrapper->>System: include_next native header
+    System-->>Wrapper: Native types and declarations
+    Wrapper->>Wrapper: Apply feature macros and aliases
+    Wrapper->>Compiler: Emit declarations and diagnostics
+    Compiler-->>Augeas: Compile portable Augeas code

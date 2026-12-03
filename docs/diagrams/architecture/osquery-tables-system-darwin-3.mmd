@@ -1,0 +1,12 @@
+flowchart TD
+    Input["Preference query"] --> Source{{"Core Foundation domain or plist path?"}}
+    Source --> Domains["Enumerate user and host domains"]
+    Source --> File["Resolve and parse plist"]
+    Domains --> Value["Read CF value"]
+    File --> Value
+    Value --> Scalar{{"Scalar value?"}}
+    Scalar -->|"Yes"| Emit["Emit flattened row"]
+    Scalar -->|"No"| Container["Walk dictionary or array"]
+    Container --> Limit{{"Depth limit exceeded?"}}
+    Limit -->|"Yes"| Stop["Log and stop branch"]
+    Limit -->|"No"| Value

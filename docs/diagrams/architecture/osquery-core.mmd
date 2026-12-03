@@ -1,0 +1,20 @@
+flowchart TD
+    Entry["osquery executable entry point"] --> Init["Initializer"]
+    Init --> Flags["Flag registry and gflags"]
+    Init --> Registry["Plugin and table registries"]
+    Init --> Database["Database and query history"]
+    Init --> Config["Active configuration plugin"]
+    Init --> Logger["Active logger plugin"]
+    Init --> Events["Event factory and subscribers"]
+    Init --> Extensions["Extension manager"]
+    Init --> Scheduler["Scheduled query execution"]
+    Scheduler --> QueryState["Query history and diff state"]
+    QueryState --> Logger
+    SQL["SQLite statement"] --> Context["QueryContext"]
+    Context --> Table["TablePlugin"]
+    Table --> Rows["Virtual table rows"]
+    Rows --> SQL
+    Watcher["WatcherRunner"] --> Worker["osquery worker"]
+    Watcher --> Extensions
+    Watcher --> Shutdown["Shutdown coordination"]
+    Init --> Watcher

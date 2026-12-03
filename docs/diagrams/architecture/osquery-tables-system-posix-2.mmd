@@ -1,0 +1,15 @@
+flowchart TD
+    Context["Query Context"] --> Users["User Enumeration"]
+    Users --> ShellHistory["Shell History Generator"]
+    ShellHistory --> FileReader["Filesystem Reader"]
+    FileReader --> HistoryRows["Command Rows"]
+    Context --> LoggedUsers["Logged In Users Generator"]
+    Context --> LastAccess["Last Access Generator"]
+    LoggedUsers --> Utmpx["Current utmpx Entries"]
+    LastAccess --> Wtmpx["Historical utmpx Entries"]
+    Utmpx --> SessionRows["Login Rows"]
+    Wtmpx --> SessionRows
+    LimitGenerator["Ulimit Info Generator"] --> Rlimit["POSIX rlimit Values"]
+    Rlimit --> LimitRows["Resource Limit Rows"]
+    CertificateConsumer["Certificate Consumer"] --> CertificateHelpers["Certificate Helpers"]
+    CertificateHelpers --> X509["X509 Certificate Object"]

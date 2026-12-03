@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Engine as Query engine
+    participant Generator as Vscode generator
+    participant Users as User context
+    participant FS as Filesystem
+    participant JSON as JSON parser
+    participant Results as QueryData
+    Engine->>Generator: Execute table generator
+    Generator->>Users: Request users from query context
+    Users-->>Generator: User IDs and directories
+    Generator->>Generator: Build and de-duplicate ConfDir values
+    loop Each candidate configuration directory
+        Generator->>FS: Check extensions/extensions.json
+        alt File is absent
+            FS-->>Generator: Path check fails
+        else File is readable
+            FS-->>Generator: Inventory text
+            Generator->>JSON: Parse top-level array
+            JSON-->>Generator: Extension entries
+            Generator->>Generator: Validate and map each entry
+            Generator->>Results: Append normalized row
+        end
+    end
+    Generator-->>Engine: Return QueryData

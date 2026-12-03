@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller as "Test caller"
+    participant Process as "PlatformProcess"
+    participant Env as "Environment"
+    participant Child as "Forked child"
+    participant Python as "Python interpreter"
+    Caller->>Process: launchTestPythonScript(args)
+    Process->>Env: Read OSQUERY_PYTHON_INTERPRETER_PATH
+    alt interpreter path absent
+        Env-->>Process: Not initialized
+        Process-->>Caller: nullptr
+    else interpreter path available
+        Process->>Process: Split arguments and build argv
+        Process->>Child: fork
+        Child->>Python: execvp(interpreter, argv)
+        Process-->>Caller: PID wrapper
+    end

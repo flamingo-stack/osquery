@@ -1,0 +1,11 @@
+flowchart TD
+    QueryEngine["Osquery Query Engine"] --> Context["QueryContext and User Context"]
+    Context --> Browser["Browser Plug-in Generator"]
+    Context --> Safari["Safari Extension Generator"]
+    Browser --> Filesystem["macOS Filesystem"]
+    Safari --> Filesystem
+    Filesystem --> Plists["Info.plist and Extension Plists"]
+    Plists --> Parser["Property-list Parser"]
+    Parser --> Rows["QueryData Rows"]
+    Browser --> Rows
+    Safari --> Rows

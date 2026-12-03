@@ -1,0 +1,12 @@
+flowchart LR
+    Input["Augeas Lens File"] --> Init["augl_parse_file"]
+    Init --> LexerInit["augl_init_lexer"]
+    LexerInit --> Scanner["Reentrant Flex Scanner"]
+    Scanner --> Tokens["Tokens and Semantic Values"]
+    Tokens --> Parser["Bison Parser"]
+    Parser --> Terms["Augeas Term Tree"]
+    Terms --> Consumer["Augeas Type Checking and Evaluation"]
+    Scanner --> Locations["Filename, Line, and Column Metadata"]
+    Locations --> Parser
+    Parser --> Errors["Syntax Diagnostics"]
+    Scanner --> Errors

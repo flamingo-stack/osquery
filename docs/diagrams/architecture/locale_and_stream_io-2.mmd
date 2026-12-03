@@ -1,0 +1,8 @@
+flowchart TD
+    TranslationUnit["Translation unit"] --> WrapperGuard["Generated include guard"]
+    WrapperGuard --> IncludeNext["include_next system header"]
+    IncludeNext --> PlatformTypes["Platform FILE, locale_t, lconv, and scalar types"]
+    PlatformTypes --> GnulibMacros["C and C++ compatibility macros"]
+    GnulibMacros --> FunctionAliases["System aliases or replacement declarations"]
+    FunctionAliases --> Diagnostics["Optional portability warnings"]
+    Diagnostics --> TranslationUnit
