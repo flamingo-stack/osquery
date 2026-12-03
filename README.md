@@ -1,3 +1,4 @@
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://shdrojejslhgnojzkzak.supabase.co/storage/v1/object/public/public/doc-orchestrator/logos/1771371901777-lc3cse-logo-openframe-full-dark-bg.png">
@@ -10,266 +11,149 @@
   <a href="LICENSE.md"><img alt="License" src="https://img.shields.io/badge/LICENSE-FLAMINGO%20AI%20Unified%20v1.0-%23FFC109?style=for-the-badge&labelColor=white"></a>
 </p>
 
-# osquery — SQL-Powered System Telemetry Engine
+# osquery
 
-**osquery** is a high-performance, cross-platform system instrumentation framework that exposes operating system state as a relational database. It allows operators to query any aspect of a running system — processes, users, files, network sockets, hardware, events — using standard SQL, without parsing logs or writing brittle shell scripts.
+`osquery` is a cross-platform system-observation engine that exposes operating-system state through SQL. Instead of writing bespoke scripts to inspect processes, files, network state, installed packages, or application configuration, you write a SQL query and `osquery` answers it against virtual tables backed by live operating-system data.
 
-> **Part of the Flamingo / OpenFrame ecosystem:** This fork of osquery is maintained by [Flamingo](https://flamingo.run) as a core telemetry engine inside the [OpenFrame platform](https://openframe.ai), providing MSPs with AI-enhanced, SQL-driven endpoint visibility across their entire client fleet.
+This repository, `flamingo-stack/osquery`, is the Flamingo Stack fork of `osquery`. Within the [Flamingo](https://flamingo.run) / [OpenFrame](https://openframe.ai) ([flamingo.run/openframe](https://www.flamingo.run/openframe)) ecosystem, this fork supplies the endpoint-telemetry layer: the SQL-queryable visibility into running hosts that OpenFrame's automation and reporting layers build on. It adds OpenFrame-specific glue — authorization, encryption, machine identity, and token handling — under `openframe/`, on top of upstream `osquery`'s table and event infrastructure.
 
-```sql
--- Which processes are listening on port 443?
-SELECT pid, name FROM processes
-WHERE pid IN (SELECT pid FROM listening_ports WHERE port = 443);
-
--- Which users have an SSH authorized_keys entry?
-SELECT username, key FROM users JOIN authorized_keys USING (uid);
-```
-
----
+> According to the repository's ecosystem graph, this repository currently publishes no artifact pinned by another repository in the graph, and no consumer is recorded for it. Coverage is partial, so this does not prove the project has no external integrations; it means the graph snapshot does not currently see one.
 
 ## Features
 
-- **SQL interface** — Full SQLite syntax over 300+ virtual OS tables
-- **Cross-platform** — Linux, macOS, and Windows with a unified API
-- **Scheduled queries** — Cron-like query scheduling with differential results (only log changes)
-- **Real-time eventing** — Publisher–subscriber model for file, process, socket, and kernel events
-- **Distributed querying** — Central orchestration of SQL across a fleet over TLS
-- **Extensions & IPC** — Thrift-based cross-process plugin framework for custom tables and plugins
-- **Pluggable logging** — Filesystem, TLS, Kafka, AWS Kinesis/Firehose, and custom backends
-- **Pluggable config** — Filesystem, TLS, and extension-provided configuration sources
-- **Watchdog supervision** — CPU/memory-aware worker supervision with automatic restart
-- **RocksDB persistence** — Durable local state for events, query results, and metrics
-- **Cryptographic hashing** — Streaming SHA-256, SHA-1, and MD5 for file integrity
-- **Secure by default** — SQLite opcode allowlisting, PRAGMA restrictions, and process isolation
+- **SQL-based host inventory** — query processes, users, packages, network interfaces, and more as if they were database tables, under `osquery/tables/`.
+- **Scheduled queries and packs** — configuration-driven recurring queries managed through `osquery/config/config.cpp` and `osquery/config/packs.cpp`.
+- **Event-driven monitoring** — publishers and subscribers for filesystem, process, audit, and hardware events per platform (`osquery/events/linux`, `osquery/events/darwin`, `osquery/events/windows`).
+- **Pluggable storage** — a database abstraction (`osquery/database/database.cpp`) that selects a persistent `rocksdb` backend or an in-memory `ephemeral` fallback.
+- **Extensibility** — a plugin and extension model so new tables, loggers, and config sources can be added out-of-process (`osquery/extensions/`, `external/examples/`).
+- **Distributed queries** — a remote query/result contract (`osquery/distributed/distributed.h`) with a TLS-backed transport plugin.
+- **Interactive shell and profiling** — the `osqueryd`/shell entry point in `osquery/main/main.cpp` supports interactive queries, profiling mode, and service install/uninstall.
+- **OpenFrame integration** — machine identity, token, and encryption services under `openframe/` that connect host telemetry to the OpenFrame platform.
 
----
+## Technology Stack
 
-## Architecture
+`osquery` is a native C++ (cpp), Python, and shell (bash) codebase built with CMake — there is no package.json or pom.xml in this repository. The build compiles osquery's own sources alongside a large tree of vendored, generated third-party libraries under `libraries/cmake/source/`, including Augeas, Glog, Gflags, Libgcrypt, Libmagic, Blkid, and Libaudit, across Linux, macOS, and Windows targets (`x86_64` and `aarch64`).
+
+## Architecture Overview
+
+The end-to-end runtime begins with process initialization and configuration loading. Configuration selects plugins, scheduled queries, event subscriptions, logging destinations, and runtime options. SQL statements are executed through SQLite-backed virtual tables, while event publishers deliver asynchronous operating-system activity to event subscribers. Results can be persisted, logged, returned through the shell, or transmitted through distributed-query and extension interfaces.
 
 ```mermaid
-flowchart TD
-    Config["Core Config & Flags"] --> Scheduler["Scheduler"]
-    Scheduler --> SQLCore["SQL Core & Virtual Tables"]
-
-    SQLCore --> SQLite["Embedded SQLite"]
-    SQLite --> VTables["Virtual Tables (300+ OS Tables)"]
-    VTables --> TablePlugins["Table Plugins / Extensions"]
-
-    SQLCore --> DiffEngine["Diff Engine"]
-    DiffEngine --> LogItem["QueryLogItem"]
-
-    LogItem --> Logging["Logging Module"]
-    LogItem --> Distributed["Distributed Querying"]
-
-    Distributed --> RemoteHTTP["Remote HTTPS"]
-
-    SQLCore --> Database["RocksDB Database"]
-
-    Eventing["Eventing Core"] --> Database
-    Eventing --> SQLCore
-
-    Extensions["Extensions & IPC (Thrift)"] --> TablePlugins
-    Extensions --> Config
-    Extensions --> Logging
-
-    Watcher["Init / Shutdown / Watcher"] --> Scheduler
-    Watcher --> Extensions
+flowchart LR
+    Start["Process Initialization"] --> Config["Configuration Manager"]
+    Config --> Flags["Runtime Flags and Plugins"]
+    Config --> Schedule["Scheduled Queries"]
+    Config --> Events["Event Factory"]
+    Config --> Logger["Logger Plugins"]
+    Schedule --> SQL["SQLite SQL Engine"]
+    Shell["Interactive Shell"] --> SQL
+    Extensions["Extension Processes"] --> Registry["Plugin and Registry Layer"]
+    Registry --> SQL
+    SQL --> Tables["Virtual Table Plugins"]
+    Tables --> Platform["Platform Adapters"]
+    Platform --> Sources["Operating-System Sources"]
+    Events --> Publishers["Event Publishers"]
+    Publishers --> Subscribers["Event Subscribers"]
+    Subscribers --> EventRows["Event Table Rows"]
+    EventRows --> SQL
+    SQL --> Results["Query Results"]
+    Results --> Database["Database Layer"]
+    Results --> Logger
+    Results --> Distributed["Distributed Query Layer"]
+    Distributed --> Remote["Remote Distributed Service"]
 ```
 
-### Core Layers
-
-| Layer | Modules | Role |
-|---|---|---|
-| **Runtime Control** | Init/Shutdown/Watcher, Config & Flags | Process lifecycle, scheduling, dynamic reconfiguration |
-| **SQL Engine** | SQL Core & Virtual Tables | SQLite embedding, virtual table framework, diff engine |
-| **Eventing** | Eventing Core | Publisher–subscriber OS event collection |
-| **Persistence** | Database | RocksDB / ephemeral key-value store |
-| **Output** | Logging | Pluggable result and status emission |
-| **Fleet** | Distributed Querying, Remote HTTP | Central SQL orchestration over TLS |
-| **Extensibility** | Extensions & IPC | Thrift-based cross-process plugin support |
-| **Utilities** | Filesystem & Fileops, Hashing | Cross-platform file abstraction and cryptographic digests |
-
----
-
-## Hardware Requirements
-
-| Tier | RAM | CPU Cores | Disk |
-|---|---|---|---|
-| **Minimum** | 24 GB | 6 cores | 50 GB |
-| **Recommended** | 32 GB | 12 cores | 100 GB |
-
-> The build process compiles a large number of bundled libraries (RocksDB, Thrift, Boost, OpenSSL, etc.) in parallel. Insufficient RAM or CPU will significantly increase build times.
-
----
+The repository's own ecosystem graph currently records no upstream dependency manifests pinned by other repositories and no downstream consumers pinned to a published artifact from this repository. Coverage is partial, so this reflects the graph snapshot rather than a guarantee that no integration exists.
 
 ## Quick Start
 
 ### Prerequisites
 
-Ensure you have the following installed:
+Building this repository comfortably requires a 64-bit Linux, macOS, or Windows machine with a C++ toolchain capable of building the vendored third-party libraries under `libraries/cmake/source/`.
 
-- **CMake** 3.21+
-- **Git** 2.x
-- **Python** 3.6+
-- **Clang/LLVM** 11+ (Linux/macOS) or **MSVC** VS 2019+ (Windows)
-- **Ninja** 1.10+ (recommended)
+| Tier | RAM | CPU Cores | Disk |
+|---|---|---|---|
+| Minimum | 24 GB | 6 | 50 GB |
+| Recommended | 32 GB | 12 | 100 GB |
 
-**Linux (Ubuntu/Debian):**
+See [Prerequisites](./docs/getting-started/prerequisites.md) for the full tooling list, including CMake, a C/C++ toolchain, Docker with `buildx`, and Python 3.
 
-```bash
-sudo apt-get update && sudo apt-get install -y \
-  build-essential cmake git python3 python3-pip \
-  clang llvm ninja-build libstdc++-dev zlib1g-dev libssl-dev
-```
-
-**macOS:**
+### Clone the Repository
 
 ```bash
-xcode-select --install
-brew install cmake ninja python3 llvm
+git clone https://github.com/flamingo-stack/osquery.git
+cd osquery
 ```
 
-**Windows (AMD64):** Download and run the OpenFrame CLI installer:
+### Inspect the Entry Points
+
+The two executables this repository produces are defined in `osquery/main/`:
+
+- `osquery/main/main.cpp` implements `startOsquery(int argc, char* argv[])`, the shared entry point for both the interactive shell and the daemon.
+- `osquery/main/main.h` declares `startOsquery`, plus the platform service-install hooks `installService` and `uninstallService` used on Windows.
+
+`startOsquery` decides, at runtime, whether the process becomes `osqueryi` (the interactive SQL shell, via `startShell`) or `osqueryd` (the background daemon, via `startDaemon`, which starts the distributed query service and the scheduler run-loop).
+
+### Run the Repository's Own Checks
+
+A copyright-header check script, runnable without a full build, is a fast way to confirm your checkout is sane:
+
+```bash
+python3 tools/ci/scripts/check_copyright_headers.py
+```
+
+### Try a Query
+
+Once you have a built `osqueryi` binary:
+
+```bash
+osqueryi "SELECT pid, name, path FROM processes LIMIT 5;"
+```
+
+For the complete walkthrough — including the toolchain Docker image, the smallest example extension table, and querying the database core directly in ephemeral mode — see [Quick Start](./docs/getting-started/quick-start.md) and [First Steps](./docs/getting-started/first-steps.md).
+
+### Windows
+
+A prebuilt CLI download is available for Windows AMD64:
 
 ```text
 https://github.com/flamingo-stack/openframe-cli/releases/latest/download/openframe-cli_windows_amd64.zip
 ```
 
-### Build and Run
+Run the installer the same way as on other operating systems.
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/flamingo-stack/osquery.git
-cd osquery
+## Repository Structure
 
-# 2. Configure the build (Linux / macOS)
-cmake -B build -S . -G Ninja \
-  -DCMAKE_BUILD_TYPE=RelWithDebInfo
-
-# 3. Build osqueryi (interactive shell)
-cmake --build build --target osqueryi -j$(nproc)
-
-# 4. Run the interactive shell
-./build/osquery/osqueryi
+```mermaid
+flowchart TD
+    Root["osquery Repository"] --> Core["osquery/core"]
+    Root --> Config["osquery/config"]
+    Root --> SQL["osquery/sql"]
+    Root --> Database["osquery/database"]
+    Root --> Events["osquery/events"]
+    Root --> Tables["osquery/tables"]
+    Root --> Plugins["plugins"]
+    Root --> Libraries["libraries/cmake/source"]
+    Root --> Tools["tools"]
+    Core --> Runtime["Lifecycle and Shared Runtime"]
+    Config --> Configuration["Configuration Sources and Parsers"]
+    SQL --> VirtualTables["SQLite and Virtual Tables"]
+    Events --> Eventing["Publishers and Subscribers"]
+    Tables --> Inventory["System and Application Inventory"]
+    Plugins --> Integrations["Config, Logger, and Distributed Plugins"]
+    Libraries --> Vendored["Generated and Vendored Dependencies"]
+    Tools --> Development["Code Generation and CI"]
 ```
-
-**Windows (PowerShell):**
-
-```bash
-cmake -B build -S . -G "Visual Studio 17 2022" -A x64
-cmake --build build --config RelWithDebInfo --target osqueryi
-.\build\osquery\RelWithDebInfo\osqueryi.exe
-```
-
-### Your First Queries
-
-```sql
--- What OS is this system running?
-SELECT * FROM os_version;
-
--- What processes are currently running?
-SELECT pid, name, path FROM processes LIMIT 10;
-
--- What network ports are listening?
-SELECT pid, port, protocol FROM listening_ports;
-
--- What users exist on this system?
-SELECT uid, username, shell FROM users;
-
--- Recent file changes (requires osqueryd with eventing)
-SELECT time, action, category, path FROM file_events ORDER BY time DESC LIMIT 20;
-```
-
-### Run the Daemon
-
-```bash
-cat > /tmp/osquery.conf << 'EOF'
-{
-  "options": {
-    "logger_path": "/tmp/osquery_logs",
-    "disable_logging": false
-  },
-  "schedule": {
-    "os_version": {
-      "query": "SELECT * FROM os_version;",
-      "interval": 60
-    },
-    "listening_ports": {
-      "query": "SELECT pid, port, protocol FROM listening_ports;",
-      "interval": 30
-    }
-  }
-}
-EOF
-
-./build/osquery/osqueryd \
-  --flagfile /tmp/osquery.conf \
-  --verbose
-```
-
----
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| **SQL Engine** | Embedded SQLite |
-| **Persistence** | RocksDB |
-| **IPC / Extensions** | Apache Thrift |
-| **Networking** | Boost.Asio + Boost.Beast |
-| **TLS** | OpenSSL |
-| **Build System** | CMake + Ninja |
-| **Primary Language** | C++17 |
-| **Event Backends** | inotify, BPF/eBPF, FSEvents, ETW, auditd |
-
----
-
-## Binaries
-
-| Binary | Purpose |
-|---|---|
-| `osqueryi` | Interactive SQL shell for ad-hoc investigation |
-| `osqueryd` | Long-running daemon for scheduled queries and fleet enrollment |
-
----
-
-## Platform Support
-
-| Platform | Architecture | Status |
-|---|---|---|
-| Linux (Ubuntu 20.04+, Fedora, CentOS 8+) | x86_64, aarch64 | ✅ Fully supported |
-| macOS 11+ | x86_64, Apple Silicon | ✅ Fully supported |
-| Windows 10 / Server 2016+ | x86_64, aarch64 | ✅ Fully supported |
-
----
 
 ## Documentation
 
-📚 See the [Documentation](./docs/README.md) for comprehensive guides covering:
-
-- [Getting Started](./docs/getting-started/introduction.md) — Introduction, prerequisites, quick start, and first steps
-- [Development Guides](./docs/development/setup/local-development.md) — Local build setup, architecture, testing, and security
-- [Reference Architecture](./docs/reference/architecture/README.md) — Detailed module documentation for all subsystems
-
----
+📚 See the [Documentation](./docs/README.md) for comprehensive guides, including the full [Reference Architecture](./docs/reference/architecture/README.md), [Development Overview](./docs/development/README.md), and [Getting Started](./docs/getting-started/introduction.md) tutorials.
 
 ## Community
 
-All collaboration happens on the **OpenMSP Slack community** — not GitHub Issues or Discussions.
-
-- 💬 **Join Slack:** [OpenMSP Community](https://join.slack.com/t/openmsp/shared_invite/zt-36bl7mx0h-3~U2nFH6nqHqoTPXMaHEHA)
-- 🌐 **OpenMSP:** [https://www.openmsp.ai/](https://www.openmsp.ai/)
-- 🦩 **Flamingo:** [https://flamingo.run](https://flamingo.run)
-- 🖥️ **OpenFrame:** [https://openframe.ai](https://openframe.ai)
+This project does not use GitHub Issues or GitHub Discussions for support or coordination. Community discussion, questions, and support happen on the OpenMSP Slack community: [openmsp.ai](https://www.openmsp.ai/) (join via the [Slack invite link](https://join.slack.com/t/openmsp/shared_invite/zt-36bl7mx0h-3~U2nFH6nqHqoTPXMaHEHA)).
 
 ---
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for code style, branching, commit message format, and the pull request process.
-
----
-
 <div align="center">
-  Built with 💛 by the <a href="https://www.flamingo.run/about"><b>Flamingo</b></a> team
+  Built with 💛 by the <a href="https://www.flamingo.run/about"><b>flamingo</b></a> team
 </div>
