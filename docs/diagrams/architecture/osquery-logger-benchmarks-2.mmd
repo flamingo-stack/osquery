@@ -1,0 +1,9 @@
+flowchart TD
+    Source["logger_benchmarks.cpp"] --> Benchmark["Google Benchmark"]
+    Source --> Core["Osquery Core Logger APIs"]
+    Source --> Flags["Osquery Flags"]
+    Source --> Registry["Registry Factory"]
+    Source --> Glog["Google Glog"]
+    Core --> Plugin["LoggerPlugin Contract"]
+    Registry --> Plugin
+    Plugin --> Dummy["Dummy Logger Plugin"]

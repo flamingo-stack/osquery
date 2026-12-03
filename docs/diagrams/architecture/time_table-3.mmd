@@ -1,0 +1,20 @@
+flowchart TD
+    Start["Start query"] --> Sample["Sample Unix time"]
+    Sample --> Convert["Convert to UTC struct tm"]
+    Convert --> Calendar["Extract year, month, day, hour, minutes, seconds"]
+    Convert --> Weekday["Format weekday"]
+    Convert --> Iso["Format ISO 8601"]
+    Sample --> UnixColumn["Store unix_time"]
+    Sample --> LocalPath["Resolve local timezone"]
+    LocalPath --> LocalFallback{{"Timezone available?"}}
+    LocalFallback -->|"Yes"| LocalValue["Store local_timezone"]
+    LocalFallback -->|"No"| UtcFallback["Use UTC fallback"]
+    Convert --> Timestamp["Generate timestamp"]
+    Calendar --> Row["Populate one Row"]
+    Weekday --> Row
+    Iso --> Row
+    UnixColumn --> Row
+    LocalValue --> Row
+    UtcFallback --> Row
+    Timestamp --> Row
+    Row --> End["Return QueryData"]

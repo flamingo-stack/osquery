@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Initial
+    Initial --> Comment: opening comment
+    Comment --> Comment: nested opening comment
+    Comment --> Comment: closing comment while depth remains
+    Comment --> Initial: closing comment at depth zero
+    Initial --> [*]: EOF and close input
+    Comment --> [*]: EOF, report missing comment terminator

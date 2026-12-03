@@ -1,0 +1,10 @@
+flowchart LR
+    Kernel["Kernel interface state"] --> IfAddrs["ifaddrs records"]
+    IfAddrs --> AddressFilter{{"IPv4 or IPv6?"}}
+    AddressFilter -->|"yes"| AddressBuilder["Address row builder"]
+    AddressFilter -->|"no"| Discard["Skip record"]
+    IfAddrs --> DetailFilter{{"Link detail record?"}}
+    DetailFilter -->|"yes"| DetailBuilder["Detail row builder"]
+    DetailFilter -->|"no"| DiscardDetail["Skip record"]
+    AddressBuilder --> AddressResult["Address QueryData"]
+    DetailBuilder --> DetailResult["Detail QueryData"]

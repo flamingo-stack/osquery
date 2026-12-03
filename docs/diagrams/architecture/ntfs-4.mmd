@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant NTFS as "NTFS USN Journal"
+    participant Reader as "USNJournalReader"
+    participant Shared as "Reader Context"
+    participant Publisher as "NTFSEventPublisher"
+    participant Subscriber as "Event Subscriber"
+    NTFS->>Reader: "Expose native USN records"
+    Reader->>Reader: "Parse fields and decompress reason flags"
+    Reader->>Shared: "Append processed records"
+    Shared-->>Publisher: "Signal pending records"
+    Publisher->>Publisher: "Resolve paths and correlate renames"
+    Publisher->>Publisher: "Apply subscription path and FRN filters"
+    Publisher->>Subscriber: "Publish NTFSEventContext batch"

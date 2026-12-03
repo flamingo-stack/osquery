@@ -1,0 +1,10 @@
+flowchart LR
+    Source["Augeas source file"] --> Init["augl_parse_file"]
+    Init --> LexerInit["augl_init_lexer"]
+    LexerInit --> Scanner["Reentrant Flex scanner"]
+    Scanner --> Tokens["Tokens and source locations"]
+    Tokens --> Parser["Bison parser augl_parse"]
+    Parser --> Actions["Semantic actions"]
+    Actions --> Terms["Augeas term tree"]
+    Parser --> Errors["Syntax and memory errors"]
+    Errors --> Diagnostic["Augeas error context"]

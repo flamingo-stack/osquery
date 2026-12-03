@@ -1,0 +1,7 @@
+flowchart TD
+    Batch["Collected event XML batch"] --> Add["addEventList(channel, event_list)"]
+    Add --> Parse["Parse XML events"]
+    Parse --> Store["Store property trees"]
+    Store --> Map["ChannelEventObjects"]
+    Map --> Read["getChannelEventObjects()"]
+    Read --> EventContext["WindowsEventLogEC"]

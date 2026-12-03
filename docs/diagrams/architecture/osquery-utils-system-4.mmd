@@ -1,0 +1,13 @@
+flowchart TD
+    Request["Request uptime"] --> Platform{{"Target platform?"}}
+    Platform -->|"macOS"| Boot["Read KERN_BOOTTIME"]
+    Boot --> BootStatus{{"sysctl succeeded?"}}
+    BootStatus -->|"No"| Failure["Return -1"]
+    BootStatus -->|"Yes"| MacResult["Subtract boot time from current time"]
+    Platform -->|"Linux"| Sysinfo["Read sysinfo uptime"]
+    Sysinfo --> SysinfoStatus{{"sysinfo succeeded?"}}
+    SysinfoStatus -->|"No"| Failure
+    SysinfoStatus -->|"Yes"| LinuxResult["Return native uptime"]
+    Platform -->|"Windows"| Ticks["Read GetTickCount64"]
+    Ticks --> WindowsResult["Convert milliseconds to seconds"]
+    Platform -->|"Other"| Failure

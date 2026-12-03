@@ -1,0 +1,19 @@
+flowchart TD
+    Start["Start Query"] --> Hosts["Read hostname constraints"]
+    Hosts --> Options["Read dump_certificate and timeout"]
+    Options --> Loop["Process Each Hostname"]
+    Loop --> Resolve["Resolve Hostname"]
+    Resolve --> ResolveOk{{"Resolution Succeeds?"}}
+    ResolveOk -->|"No"| Log["Log Failure and Continue"]
+    ResolveOk -->|"Yes"| Connect["Create Socket and Connect"]
+    Connect --> ConnectOk{{"TCP Connection Succeeds?"}}
+    ConnectOk -->|"No"| Log
+    ConnectOk -->|"Yes"| Handshake["Perform TLS Handshake"]
+    Handshake --> Cert["Read Peer Certificate"]
+    Cert --> CertOk{{"Certificate Available?"}}
+    CertOk -->|"No"| Log
+    CertOk -->|"Yes"| Build["Build Certificate Row"]
+    Build --> More{{"More Hosts?"}}
+    Log --> More
+    More -->|"Yes"| Loop
+    More -->|"No"| Return["Return QueryData"]

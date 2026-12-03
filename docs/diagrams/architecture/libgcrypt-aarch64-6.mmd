@@ -1,0 +1,7 @@
+flowchart TD
+    Operation["Cryptographic operation"] --> Allocation["Libgcrypt allocation"]
+    Operation --> Progress["Optional progress callback"]
+    Operation --> Logging["Optional logging callback"]
+    Operation --> Failure["Out-of-memory or fatal-error callback"]
+    Allocation --> Secure["Normal or secure memory"]
+    Secure --> Release["Release with gcry_free or type-specific release"]

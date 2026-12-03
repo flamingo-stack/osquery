@@ -1,0 +1,13 @@
+flowchart LR
+    Init["Prepare Object Attributes"] --> OpenDir["NTOPENDIRECTORYOBJECT"]
+    OpenDir --> QueryDir["NTQUERYDIRECTORYOBJECT"]
+    QueryDir --> DirInfo["OBJDIR_INFORMATION"]
+    Init --> OpenLink["NTOPENSYMBOLICLINKOBJECT"]
+    OpenLink --> QueryLink["NTQUERYSYMBOLICLINKOBJECT"]
+    QueryLink --> LinkInfo["UNICODE_STRING"]
+    Handle["Existing Handle"] --> QueryObj["ZwQueryObject"]
+    QueryObj --> ObjInfo["Object Information Buffer"]
+    System["System Request"] --> QuerySystem["ZwQuerySystemInformation"]
+    QuerySystem --> SystemInfo["System Information Buffer"]
+    OpenDir --> Close["NTCLOSE"]
+    OpenLink --> Close

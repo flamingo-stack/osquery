@@ -1,0 +1,12 @@
+flowchart LR
+    Json["Parsed configuration"] --> Main["Main schedule"]
+    Json --> PackDefs["Pack definitions"]
+    PackDefs --> Inline["Inline Pack"]
+    PackDefs --> Resource["Named pack resource"]
+    Resource --> Plugin["ConfigPlugin genPack"]
+    Plugin --> Resolved["Resolved Pack"]
+    Main --> Schedule["Schedule"]
+    Inline --> Schedule
+    Resolved --> Schedule
+    Schedule --> Eligibility["Eligibility checks"]
+    Eligibility --> Active["Active scheduled queries"]

@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant Source as Status Source
+    participant Core as Logger Core
+    participant Plugin as Filesystem Logger
+    participant Glog as Glog
+    Source->>Core: Produce status records
+    Core->>Plugin: logStatus(status records)
+    Plugin->>Glog: Write formatted status output
+    Glog-->>Plugin: Report output status
+    Plugin-->>Core: Return Status

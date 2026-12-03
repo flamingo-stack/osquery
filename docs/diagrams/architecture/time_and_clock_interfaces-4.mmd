@@ -1,0 +1,19 @@
+classDiagram
+    class timeval {
+        time_t tv_sec
+        long tv_usec
+    }
+    class timespec {
+        time_t tv_sec
+        long tv_nsec
+    }
+    class tm {
+        broken_down_calendar_fields
+        optional_time_zone_metadata
+    }
+    class time_t {
+        integral_epoch_time
+    }
+    timeval --> time_t : seconds
+    timespec --> time_t : seconds
+    tm --> time_t : conversion input or output

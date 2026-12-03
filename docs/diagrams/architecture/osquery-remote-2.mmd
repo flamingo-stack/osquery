@@ -1,0 +1,11 @@
+flowchart LR
+    Start["HTTP operation"] --> Init["Initialize request"]
+    Init --> Resolve["Resolve remote host"]
+    Resolve --> Connect["Connect TCP socket"]
+    Connect --> Secure{{"TLS enabled?"}}
+    Secure -->|"No"| Write["Write HTTP request"]
+    Secure -->|"Yes"| Handshake["Perform TLS handshake"]
+    Handshake --> Write
+    Write --> Read["Read HTTP response"]
+    Read --> Complete["Build HTTP_Response"]
+    Complete --> Close["Close or retain socket"]

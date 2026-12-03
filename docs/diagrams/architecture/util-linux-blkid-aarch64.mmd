@@ -1,0 +1,12 @@
+flowchart TD
+    Caller["AArch64 Consumer"] --> Header["Generated blkid.h Interface"]
+    Header --> CacheApi["Cache And Device API"]
+    Header --> ProbeApi["Low-Level Probe API"]
+    CacheApi --> Metadata["Device Metadata"]
+    ProbeApi --> Superblocks["Superblock Results"]
+    ProbeApi --> Topology["Topology Results"]
+    ProbeApi --> Partitions["Partition Results"]
+    Metadata --> Caller
+    Superblocks --> Caller
+    Topology --> Caller
+    Partitions --> Caller

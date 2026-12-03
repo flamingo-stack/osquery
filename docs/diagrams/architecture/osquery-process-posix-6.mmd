@@ -1,0 +1,9 @@
+flowchart TD
+    Extension["launchExtension"] --> ForkExtension["fork"]
+    ForkExtension -->|"Child"| Marker["Set OSQUERY_EXTENSION"]
+    Marker --> Reset["Reset signal handlers to SIG_DFL"]
+    Reset --> Arguments["Build extension arguments"]
+    Arguments --> Execute["execve extension executable"]
+    Execute -->|"Success"| ExtensionRuntime["Extension process runtime"]
+    Execute -->|"Failure"| ExtensionError["Write error and exit"]
+    ForkExtension -->|"Parent"| ExtensionHandle["Return extension PID wrapper"]

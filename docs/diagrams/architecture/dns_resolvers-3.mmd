@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller as Query Caller
+    participant Generator as Dns Resolvers Generator
+    participant Resolver as Resolver Library
+    participant Formatter as Address Formatter
+    participant Results as Query Data
+
+    Caller->>Generator: Request dns_resolvers rows
+    Generator->>Generator: Inspect namespace constraint
+    Generator->>Resolver: res_init()
+    Resolver-->>Generator: Populate global _res state
+    Generator->>Resolver: Read nameservers, sort list, and search list
+    Generator->>Formatter: Convert socket addresses
+    Formatter-->>Generator: Return address strings
+    Generator->>Results: Append typed resolver rows
+    Generator->>Resolver: res_close()
+    Generator-->>Caller: Return QueryData

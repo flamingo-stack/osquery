@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Table request"] --> Constraints["Read QueryContext constraints"]
+    Constraints --> Source["Select Linux source"]
+    Source --> Parse["Enumerate and parse native data"]
+    Parse --> Normalize["Normalize fields and identifiers"]
+    Normalize --> Optional["Handle unavailable optional capabilities"]
+    Optional --> Result["Return rows to SQLite"]

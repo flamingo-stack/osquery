@@ -1,0 +1,8 @@
+flowchart TD
+    Header["parser.h: Tokens And Shared Types"] --> Lexer["lexer.c: Lexical Analysis"]
+    Header --> Parser["parser.c: Grammar And Reductions"]
+    Lexer --> Parser
+    Parser --> Term["term, type, tree, and value Structures"]
+    Info["info: Filename, Location, and Error State"] --> Lexer
+    Info --> Parser
+    State["state: Scanner Info And Comment Depth"] --> Lexer

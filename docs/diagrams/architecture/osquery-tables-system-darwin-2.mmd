@@ -1,0 +1,7 @@
+flowchart TD
+    Start["CUPS generator"] --> Dest["cupsGetDests or cupsGetJobs"]
+    Dest --> Check{{"Native array available?"}}
+    Check -->|"No records"| Empty["Return empty or no rows"]
+    Check -->|"Records"| Convert["Convert each destination or job"]
+    Convert --> Release["cupsFreeDests or cupsFreeJobs"]
+    Release --> Result["Return QueryData"]

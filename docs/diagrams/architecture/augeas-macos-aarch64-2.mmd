@@ -1,0 +1,15 @@
+flowchart TD
+    Start["Start"] --> Module["module IDENT = ..."]
+    Module --> Decls["Declarations"]
+    Decls --> Binding["let or let rec"]
+    Decls --> Test["test get or put"]
+    Decls --> Empty["No More Declarations"]
+    Binding --> Expression["Expression"]
+    Test --> Expression
+    Expression --> Compose["Composition, Union, Minus, or Concatenation"]
+    Expression --> Apply["Application and Repetition"]
+    Expression --> Literal["Identifier, String, Regexp, or Tree"]
+    Compose --> Term["Augeas Term"]
+    Apply --> Term
+    Literal --> Term
+    Term --> Empty

@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant A as Augeas source
+    participant W as Generated wrapper
+    participant N as Native macOS header
+    participant C as Compiler
+    A->>W: Include locale.h, stdio.h, or stdlib.h
+    W->>W: Select special or normal include path
+    W->>N: include_next native header
+    N-->>W: Return platform declarations
+    W->>W: Apply Gnulib aliases and portability checks
+    W-->>C: Expose the combined declaration surface

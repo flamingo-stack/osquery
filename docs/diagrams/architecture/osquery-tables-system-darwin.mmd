@@ -1,0 +1,15 @@
+flowchart LR
+    Query["SQL Query"] --> Context["QueryContext constraints"]
+    Context --> Generators["Darwin table generators"]
+    Generators --> CUPS["CUPS APIs"]
+    Generators --> Proc["libproc and sysctl"]
+    Generators --> Mach["Mach task and VM APIs"]
+    Generators --> CF["Core Foundation and plist APIs"]
+    Generators --> FS["Filesystem and mount APIs"]
+    Generators --> BOM["Apple BOM parser"]
+    CUPS --> Rows["QueryData or TableRows"]
+    Proc --> Rows
+    Mach --> Rows
+    CF --> Rows
+    FS --> Rows
+    BOM --> Rows

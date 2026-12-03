@@ -1,0 +1,13 @@
+flowchart TD
+    Specialized["Specialized Shell Item"] --> Share["Network Share"]
+    Specialized --> Archive["ZIP Content"]
+    Specialized --> Drive["Drive or Root Folder"]
+    Specialized --> Control["Control Panel"]
+    Specialized --> Ftp["FTP"]
+    Specialized --> Portable["MTP Device or Folder"]
+    Share --> StringResult["Return Decoded String"]
+    Archive --> StringResult
+    Drive --> StringResult
+    Control --> StringResult
+    Ftp --> FtpResult["Return FTP String or String List"]
+    Portable --> StringResult

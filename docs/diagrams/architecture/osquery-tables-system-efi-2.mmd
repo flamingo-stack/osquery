@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Start at first device-path node"] --> Length["Read encoded node length"]
+    Length --> Bounds["Validate node range"]
+    Bounds --> EndType{"End node?"}
+    EndType -->|"No"| Classify["Classify normalized node type"]
+    Classify --> HardDriveCheck{"Hard-drive node?"}
+    HardDriveCheck -->|"Yes"| Decode["Read partition fields"]
+    HardDriveCheck -->|"No"| Skip["Skip unhandled node"]
+    Decode --> Next["Advance by node length"]
+    Skip --> Next
+    Next --> Length
+    EndType -->|"Yes"| End["Stop at complete path end"]

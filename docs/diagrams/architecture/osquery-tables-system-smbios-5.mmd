@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Source as Platform Acquisition
+    participant Parser as SMBIOSParser
+    participant Walk as Structure Walker
+    participant Helper as Row Generator
+    participant Output as QueryData
+    Source->>Parser: Provide table_data_ and table_size_
+    Source->>Parser: Request table walk
+    Parser->>Walk: Read next SMBStructHeader
+    Walk->>Helper: Pass index, header, address, text region, and size
+    Helper->>Output: Append normalized row
+    Walk-->>Parser: Continue until table is exhausted
+    Parser-->>Source: Return accumulated rows

@@ -1,0 +1,10 @@
+flowchart TD
+    Start["Start With Discovered Table"] --> SetState["Set table_data_ And table_size_"]
+    SetState --> Tables["Call SMBIOSParser::tables"]
+    Tables --> ReadHeader["Read SMBStructHeader"]
+    ReadHeader --> Validate["Respect Structure Length And Table Bounds"]
+    Validate --> LocateText["Locate Trailing SMBIOS Strings"]
+    LocateText --> Callback["Invoke Row-Generation Predicate"]
+    Callback --> More{{"More Structures?"}}
+    More -->|"Yes"| ReadHeader
+    More -->|"No"| Results["Return QueryData Rows"]

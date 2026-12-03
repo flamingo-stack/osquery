@@ -1,0 +1,17 @@
+flowchart TD
+    Start["Publisher invokes Callback"] --> Object["Receive event object"]
+    Object --> Parse["parseScriptMessageEvent"]
+    Parse --> Valid{{"Message valid?"}}
+    Valid -->|"No"| Invalid["Increment invalid_event_count"]
+    Valid -->|"Yes"| Group["Group by Script Block ID"]
+    Group --> Complete{{"All fragments available?"}}
+    Complete -->|"No"| Retain["Retain partial state"]
+    Complete -->|"Yes"| Generate["generateRow"]
+    Generate --> Queue["Append row to row_list"]
+    Retain --> Expire["processEventExpiration"]
+    Queue --> Expire
+    Invalid --> Expire
+    Expire --> Expired{{"State expired?"}}
+    Expired -->|"Yes"| Count["Increment expired_event_count"]
+    Expired -->|"No"| Return["Return Status"]
+    Count --> Return

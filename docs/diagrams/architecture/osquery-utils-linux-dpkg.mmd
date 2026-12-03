@@ -1,0 +1,12 @@
+flowchart TD
+    Caller["osquery caller"] --> Factory["IDpkgQuery::create"]
+    Factory --> Query["DpkgQuery"]
+    Query --> Validate["Validate DPKG admin directory"]
+    Validate --> Init["Initialize libdpkg database"]
+    Init --> Array["PkgArray RAII wrapper"]
+    Array --> Native["libdpkg pkg_array and pkginfo"]
+    Native --> Filter["Exclude not-installed packages"]
+    Filter --> Map["Map fields into Package"]
+    Map --> Result["Expected PackageList"]
+    Query --> Errors["ErrorCode"]
+    Errors --> Result

@@ -1,0 +1,7 @@
+flowchart LR
+    Start["Create Or Load Cache"] --> Scan["Probe All, New, Or Removable Devices"]
+    Scan --> Lookup["Get Device Or Find By Tag"]
+    Lookup --> Tags["Iterate Tags Or Read Tag Value"]
+    Tags --> Release["Release Cache"]
+    Lookup --> Resolve["Resolve Tag Or Specification"]
+    Resolve --> Release

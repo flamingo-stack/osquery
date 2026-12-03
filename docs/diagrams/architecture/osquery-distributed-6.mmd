@@ -1,0 +1,5 @@
+flowchart LR
+    Request["Distributed Query Request"] -->|"serialize"| Json["JSON Payload"]
+    Json -->|"deserialize"| Request2["Typed Request"]
+    Result["Distributed Query Result"] -->|"serialize"| Json2["JSON Payload"]
+    Json2 -->|"deserialize"| Result2["Typed Result"]

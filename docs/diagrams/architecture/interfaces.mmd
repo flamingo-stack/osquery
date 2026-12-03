@@ -1,0 +1,12 @@
+flowchart TD
+    QueryEngine["osquery query engine"] --> AddressGenerator["genInterfaceAddresses"]
+    QueryEngine --> DetailsGenerator["genInterfaceDetails"]
+    AddressGenerator --> GetIfAddrs["getifaddrs"]
+    DetailsGenerator --> GetIfAddrs
+    GetIfAddrs --> AddressRows["genAddressesFromAddr"]
+    GetIfAddrs --> DetailRows["genDetailsFromAddr"]
+    AddressRows --> QueryData["QueryData address rows"]
+    DetailRows --> QueryDataDetails["QueryData detail rows"]
+    DetailRows --> PosixUtils["POSIX networking utilities"]
+    DetailRows --> KernelApis["socket and ioctl APIs"]
+    DetailRows --> Sysfs["Linux sysfs flags"]

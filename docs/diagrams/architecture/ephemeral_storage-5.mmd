@@ -1,0 +1,7 @@
+flowchart LR
+    Close["augl_close_lexer"] --> Get["augl_get_in"]
+    Close --> CloseApi["fclose"]
+    Close --> Set["augl_set_in"]
+    Get --> ScannerState["Flex Scanner State"]
+    Set --> ScannerState
+    CloseApi --> StdIo["C Standard I/O"]

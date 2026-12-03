@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Caller as "Process client"
+    participant Wrapper as "PlatformProcess"
+    participant Kernel as "POSIX wait system"
+    Caller->>Wrapper: checkStatus(status)
+    Wrapper->>Kernel: waitpid(pid, WNOHANG)
+    alt child still running
+        Kernel-->>Wrapper: 0
+        Wrapper-->>Caller: PROCESS_STILL_ALIVE
+    else child state available
+        Kernel-->>Wrapper: child status
+        Wrapper-->>Caller: PROCESS_EXITED or PROCESS_STATE_CHANGE
+    else wait error
+        Kernel-->>Wrapper: error
+        Wrapper-->>Caller: PROCESS_ERROR
+    end

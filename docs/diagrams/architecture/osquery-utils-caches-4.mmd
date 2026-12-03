@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Caller
+    participant LRU as LRU cache
+    participant Map as Map index
+    participant Queue as Recency queue
+    Caller->>LRU: get(key)
+    LRU->>Map: Find key
+    alt Key is present
+        Map-->>LRU: Value and queue iterator
+        LRU->>Queue: Move key to front
+        LRU-->>Caller: Const value pointer
+    else Key is absent
+        Map-->>LRU: No entry
+        LRU-->>Caller: nullptr
+    end

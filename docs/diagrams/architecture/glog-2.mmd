@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Logging expression completes"] --> Format["LogMessage formats prefix and body"]
+    Format --> Filter{{"Passes severity filter?"}}
+    Filter -->|"no"| Discard["Discard or use NullStream"]
+    Filter -->|"yes"| Dispatch["Dispatch message"]
+    Dispatch --> File["Severity logger"]
+    Dispatch --> Console["stderr when configured"]
+    Dispatch --> Custom["Registered LogSink"]
+    Dispatch --> Capture["String or vector capture"]
+    Dispatch --> Fatal{{"Fatal severity?"}}
+    Fatal -->|"yes"| Flush["Flush and fail"]
+    Fatal -->|"no"| Complete["Return to caller"]

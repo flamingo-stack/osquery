@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Subscriber as "Event Subscriber"
+    participant Factory as "Event Factory"
+    participant Publisher as "Event Publisher"
+    participant Callback as "Event Callback"
+
+    Subscriber->>Factory: Create and add subscription
+    Factory->>Publisher: Register subscription
+    Publisher->>Publisher: Monitor scoped event source
+    Publisher->>Callback: Deliver matching event
+    Callback->>Subscriber: Add event rows

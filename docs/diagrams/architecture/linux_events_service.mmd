@@ -1,0 +1,9 @@
+flowchart LR
+    SpecFile["Augeas Specification File"] --> Init["augl_init_lexer"]
+    Init --> Scanner["Reentrant Flex Scanner"]
+    Scanner --> Lexer["augl_lex"]
+    Lexer --> Tokens["Augeas Parser Tokens"]
+    Tokens --> Parser["Generated Augeas Parser"]
+    Scanner --> Locations["Line And Column Metadata"]
+    Scanner --> Errors["Augeas Error Reporter"]
+    Lexer --> Close["augl_close_lexer"]

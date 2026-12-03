@@ -1,0 +1,4 @@
+flowchart LR
+    LittleEndian["Little-Endian GUID Bytes"] --> Reorder["Reorder GUID Components"]
+    Reorder --> Format["Format Conventional GUID String"]
+    Format --> GuidResult["Return GUID Value"]

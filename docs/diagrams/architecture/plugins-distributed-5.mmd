@@ -1,0 +1,24 @@
+classDiagram
+    class DistributedPlugin {
+        <<interface>>
+        +setUp() Status
+        +getQueries(json) Status
+        +writeResults(json) Status
+    }
+    class TLSDistributedPlugin {
+        -read_uri_ string
+        -write_uri_ string
+        +setUp() Status
+        +getQueries(json) Status
+        +writeResults(json) Status
+    }
+    class TLSRequestHelper {
+        +makeURI(endpoint) URI
+        +go(serializer, uri, params, output, attempts) Status
+    }
+    class JSONSerializer {
+        <<serializer>>
+    }
+    DistributedPlugin <|-- TLSDistributedPlugin
+    TLSDistributedPlugin ..> TLSRequestHelper : uses
+    TLSDistributedPlugin ..> JSONSerializer : selects

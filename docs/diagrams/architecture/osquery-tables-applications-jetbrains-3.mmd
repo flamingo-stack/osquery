@@ -1,0 +1,14 @@
+flowchart TD
+    Start["Product Path"] --> Resolve["Resolve Matching Plugin Paths"]
+    Resolve --> Files["List Files"]
+    Files --> Direct["Direct JAR Candidates"]
+    Direct --> DirectXml["Extract plugin.xml"]
+    Resolve --> Dirs["Plugin Directories"]
+    Dirs --> Lib["List lib Files"]
+    Lib --> Sort["Sort Candidate JARs"]
+    Sort --> BundledXml["Try Each JAR for plugin.xml"]
+    DirectXml --> Found{{"Metadata Found?"}}
+    BundledXml --> Found
+    Found -->|"Yes"| Attributes["Parse Attributes"]
+    Found -->|"No"| Skip["Log and Skip"]
+    Attributes --> Row["Append Query Row"]

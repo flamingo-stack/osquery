@@ -1,0 +1,8 @@
+flowchart LR
+    Caller["Caller includes time interface"] --> HeaderGuard["Generated include guard"]
+    HeaderGuard --> NativeHeader["include_next native header"]
+    NativeHeader --> TypeChecks["Type and platform checks"]
+    TypeChecks --> FallbackTypes["Conditional fallback types"]
+    TypeChecks --> FunctionAliases["Conditional function aliases"]
+    FallbackTypes --> PublicAPI["Portable public interface"]
+    FunctionAliases --> PublicAPI

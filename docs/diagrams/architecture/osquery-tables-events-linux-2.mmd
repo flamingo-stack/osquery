@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Source as "Linux Event Source"
+    participant Publisher as "Linux Publisher"
+    participant Subscriber as "Event Subscriber"
+    participant Buffer as "Event Buffer"
+    participant Query as "SQL Query"
+
+    Source->>Publisher: Receive kernel or system event
+    Publisher->>Publisher: Decode and group event records
+    Publisher->>Subscriber: Invoke callback
+    Subscriber->>Subscriber: Filter and normalize fields
+    Subscriber->>Buffer: Add row or row batch
+    Query->>Buffer: Read event table
+    Buffer-->>Query: Return retained rows

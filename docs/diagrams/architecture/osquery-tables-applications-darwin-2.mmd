@@ -1,0 +1,9 @@
+flowchart LR
+    Constraint["Query Constraints"] --> Scope["Resolve System or User Scope"]
+    Scope --> Paths["Build macOS Paths"]
+    Paths --> Candidates["Enumerate Bundle Candidates"]
+    Candidates --> Read["Read Info.plist or Extension Registry"]
+    Read --> Validate["Validate Bundle and Safari Identity"]
+    Validate --> Correlate["Correlate User and Extension Identifier"]
+    Correlate --> Normalize["Normalize Values"]
+    Normalize --> Result["Emit QueryData Rows"]

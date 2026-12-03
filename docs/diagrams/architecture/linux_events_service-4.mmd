@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant File as Specification File
+    participant Lex as Linux Events Service Lexer
+    participant Loc as Location State
+    participant Parser as Augeas Parser
+    File->>Lex: Provide next character sequence
+    Lex->>Loc: Apply YY_USER_ACTION
+    Lex->>Loc: Update lines and columns
+    Lex->>Parser: Return token and semantic value
+    Parser->>Lex: Request next token
+    Lex-->>Parser: Return token or end of input

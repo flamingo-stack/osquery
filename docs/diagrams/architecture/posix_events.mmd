@@ -1,0 +1,7 @@
+flowchart TD
+    FileEvent["FSEvents or inotify event"] --> Filter["Validate event action"]
+    Filter --> Context["Read category from subscription"]
+    Context --> Groups["Resolve configured rule groups"]
+    Groups --> Scan["Scan event path in fast mode"]
+    Scan --> Callback["Shared YARA result callback"]
+    Callback --> Emit["Emit only matching row"]

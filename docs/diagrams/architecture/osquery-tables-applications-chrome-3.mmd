@@ -1,0 +1,6 @@
+flowchart TD
+    Key["Manifest Key"] --> Decode["Base64 Decode"]
+    Decode --> Digest["SHA256 Digest"]
+    Digest --> Prefix["First 32 Hex Characters"]
+    Prefix --> Letters["Hex Values To Letters"]
+    Letters --> Identifier["Optional Extension Identifier"]

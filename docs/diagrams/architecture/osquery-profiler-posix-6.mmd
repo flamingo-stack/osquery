@@ -1,0 +1,12 @@
+flowchart TD
+    Construct["Construct CodeProfiler"] --> StartRusage["Capture starting rusage"]
+    StartRusage --> StartClock["Capture starting steady clock"]
+    StartClock --> Scope["Profiled scope runs"]
+    Scope --> EndRusage["Capture ending rusage"]
+    EndRusage --> ResourceDiff["Calculate rusage differences"]
+    StartClock --> WallDiff["Calculate wall-clock difference"]
+    ResourceDiff --> MetricNames["Expand metric names"]
+    WallDiff --> MetricNames
+    MetricNames --> Publish["Publish monitoring values"]
+    ResourceDiff --> Diagnostics["Log unsupported or regressed fields"]
+    EndRusage --> Diagnostics

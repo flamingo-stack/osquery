@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant Source as "Windows API or WMI"
+    participant Convert as "Conversion helper"
+    participant Native as "Windows native API"
+    participant Caller as "osquery caller"
+
+    Source->>Convert: UTF-16, BSTR, CIM datetime, or DWORD
+    Convert->>Native: Convert or format native value
+    Native-->>Convert: UTF-8 text, FILETIME, or message buffer
+    Convert-->>Caller: Normalized string or Unix time

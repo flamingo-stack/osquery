@@ -1,0 +1,7 @@
+flowchart TD
+    Config["YARA and file_paths configuration"] --> Resolve["Resolve include and exclude patterns"]
+    Resolve --> NTFS["NTFS event publisher"]
+    NTFS --> Filter["Apply shouldEmit filter"]
+    Filter --> Category["Select category rule groups"]
+    Category --> Scan["Scan target path"]
+    Scan --> Batch["Add matching rows to batch"]

@@ -1,0 +1,8 @@
+flowchart LR
+    Request["Table query"] --> Discover["Discover interfaces"]
+    Discover --> Iterate["Process each interface"]
+    Iterate --> Local["Read interface hop limit"]
+    Iterate --> Global["Read host IPv6 settings"]
+    Local --> Normalize["Convert values to integer columns"]
+    Global --> Normalize
+    Normalize --> Emit["Emit one row per interface"]

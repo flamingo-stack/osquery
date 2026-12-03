@@ -1,0 +1,10 @@
+flowchart LR
+    StreamCaller["Stream caller"] --> InputPath["fgetc, fgets, fread, getc, getchar, getline"]
+    StreamCaller --> OutputPath["fputc, fputs, fwrite, putc, putchar, puts"]
+    StreamCaller --> FormatPath["fprintf, vfprintf, vprintf, asprintf"]
+    StreamCaller --> DiagnosticPath["perror"]
+    InputPath --> SystemStdio["System stdio implementation"]
+    OutputPath --> SystemStdio
+    FormatPath --> SystemStdio
+    DiagnosticPath --> SystemStdio
+    SystemStdio --> StreamResult["Bytes, characters, allocated text, or status"]

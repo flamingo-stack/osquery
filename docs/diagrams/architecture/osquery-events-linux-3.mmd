@@ -1,0 +1,6 @@
+flowchart TD
+    Trace["BPF syscall event"] --> Handler["Syscall-specific handler"]
+    Handler --> Tracker["Update process and descriptor state"]
+    Tracker --> Logical["Create logical process or socket event"]
+    Logical --> Batch["Drain event list"]
+    Batch --> Publish["Fire BPF event context"]

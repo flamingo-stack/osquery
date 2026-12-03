@@ -1,0 +1,11 @@
+flowchart TD
+    StartCreate["Start Issue Creation"] --> BuildPayload["Build Title Body And Labels"]
+    BuildPayload --> Attempt["Increment Attempt"]
+    Attempt --> PostIssue["Send POST Request"]
+    PostIssue --> Created{{"Status Is 201?"}}
+    Created -->|"Yes"| ReturnResponse["Return HTTP Response"]
+    Created -->|"No"| LogFailure["Log Failure When Debugging"]
+    LogFailure --> RetryLimit{{"Three Attempts Used?"}}
+    RetryLimit -->|"No"| Backoff["Sleep Attempts Times Five Seconds"]
+    Backoff --> Attempt
+    RetryLimit -->|"Yes"| RaiseCreation["Raise IssueCreationError"]

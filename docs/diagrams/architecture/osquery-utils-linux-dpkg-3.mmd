@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Caller
+    participant Query as "DpkgQuery"
+    participant Dpkg as "libdpkg"
+    participant Array as "PkgArray"
+
+    Caller->>Query: getPackageList()
+    Query->>Dpkg: Open status database
+    Query->>Array: Create and sort package array
+    Array-->>Query: Native package array
+    Query->>Query: Null out not-installed entries
+    Query->>Dpkg: Iterate package array
+    Dpkg->>Query: Invoke package callback
+    Query->>Query: Map native fields to Package
+    Query-->>Caller: Expected PackageList or error

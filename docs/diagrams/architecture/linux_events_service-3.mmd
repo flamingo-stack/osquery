@@ -1,0 +1,10 @@
+flowchart TD
+    Input["Input Character Stream"] --> Normal["INITIAL State"]
+    Normal -->|"Opening Comment"| Comment["COMMENT State"]
+    Comment -->|"Nested Opening"| DepthUp["Increment Comment Depth"]
+    DepthUp --> Comment
+    Comment -->|"Closing Comment"| DepthDown["Decrement Comment Depth"]
+    DepthDown -->|"Depth Greater Than Zero"| Comment
+    DepthDown -->|"Depth Equals Zero"| Normal
+    Comment -->|"End Of File"| Missing["Report Missing Comment Terminator"]
+    Missing --> Close["Close Lexer Input"]

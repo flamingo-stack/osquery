@@ -1,0 +1,8 @@
+flowchart TD
+    Configure["Configure User Interaction Subscriber"] --> Context["Create Subscription Context"]
+    Context --> Subscribe["Subscribe Callback"]
+    Subscribe --> Publisher["Event Tapping Publisher"]
+    Publisher --> Callback["User Interaction Callback"]
+    Callback --> EmptyRow["Create Empty Row"]
+    EmptyRow --> Add["Add Row"]
+    Add --> Success["Return Status 0"]

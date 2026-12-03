@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Caller
+    participant Hash
+    participant Context
+    Caller->>Hash: Construct with algorithm and optional encoding
+    Caller->>Hash: update(buffer chunk, size)
+    Hash->>Context: Accumulate bytes
+    Caller->>Hash: update(next chunk, size)
+    Hash->>Context: Accumulate bytes
+    Caller->>Hash: digest()
+    Hash->>Context: Finalize digest
+    Context-->>Hash: Digest bytes
+    Hash-->>Caller: Encoded digest string

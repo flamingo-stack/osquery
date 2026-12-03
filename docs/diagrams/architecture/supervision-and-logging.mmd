@@ -1,0 +1,11 @@
+flowchart TD
+    Watcher["WatcherRunner"] --> Sample["Process sample"]
+    Sample --> CPU["CPU and latency limits"]
+    Sample --> Memory["Memory limit"]
+    Sample --> Parent["Parent identity check"]
+    CPU --> Decision["Health decision"]
+    Memory --> Decision
+    Parent --> Decision
+    Decision --> Continue["Continue monitoring"]
+    Decision --> Stop["Graceful stop and forced kill"]
+    Stop --> Shutdown["Shutdown request when unrecoverable"]

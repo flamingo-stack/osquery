@@ -1,0 +1,14 @@
+flowchart TD
+    RefreshRequest["Refresh request"] --> Generate["ConfigPlugin genConfig"]
+    Generate --> Status{{"Request succeeded?"}}
+    Status -->|"No"| Retry["Accelerated retry or backup restore"]
+    Status -->|"Yes"| Hash["Hash each source"]
+    Hash --> Changed{{"Source changed?"}}
+    Changed -->|"No"| Loaded["Keep existing state"]
+    Changed -->|"Yes"| Parse["Strip comments and parse JSON"]
+    Parse --> Validate["Validate size, root, and depth"]
+    Validate --> Convert["Build packs and apply parsers"]
+    Convert --> Reconfigure["Reconfigure affected registries"]
+    Retry --> Loaded
+    Loaded --> Complete["Configuration state available"]
+    Reconfigure --> Complete

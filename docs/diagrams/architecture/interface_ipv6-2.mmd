@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Engine as Query Engine
+    participant Table as genInterfaceIpv6
+    participant Discovery as genInterfaceDetails
+    participant Interface as genIpv6FromIntf
+    participant Kernel as Darwin Kernel
+    participant Results as QueryData
+    Engine->>Table: Request IPv6 interface rows
+    Table->>Discovery: Enumerate interface details
+    Discovery-->>Table: Interface records
+    loop For each interface
+        Table->>Interface: Pass interface name
+        Interface->>Kernel: Open AF_INET6 datagram socket
+        Kernel-->>Interface: Socket descriptor or failure
+        Interface->>Kernel: SIOCGIFINFO_IN6 with in6_ndireq
+        Kernel-->>Interface: Interface hop limit or failure
+        Interface->>Kernel: Read IPv6 and ICMPv6 sysctl values
+        Kernel-->>Interface: Integer configuration values
+        Interface->>Results: Append one row
+    end
+    Table-->>Engine: Return QueryData

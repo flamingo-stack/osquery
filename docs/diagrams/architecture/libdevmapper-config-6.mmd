@@ -1,0 +1,9 @@
+flowchart TD
+    Request["Typed Setting Request"] --> Definition["cfg_def_item_t"]
+    Definition --> Static["Static Default"]
+    Definition --> Runtime["Runtime Default Function"]
+    Context["cmd_context"] --> Runtime
+    Profile["profile"] --> Runtime
+    Static --> Value["Effective Typed Value"]
+    Runtime --> Value
+    Override["Override Tree"] --> Value

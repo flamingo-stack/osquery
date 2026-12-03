@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Case as "Status Benchmark"
+    participant Registry as "Logger Registry"
+    participant Logger as "Osquery Logger"
+    participant Dummy as "Dummy Logger Plugin"
+    participant Glog as "Google Glog"
+    Case->>Case: Set logging flags for measurement
+    Case->>Registry: Add and activate dummy plugin
+    Case->>Logger: Initialize status logger
+    Case->>Logger: Initialize regular logger
+    loop Benchmark iterations
+        Case->>Glog: Emit INFO message
+        Glog->>Logger: Buffer or route log event
+        Case->>Logger: relayStatusLogs(true)
+        Logger->>Dummy: logStatus(status lines)
+        Dummy-->>Logger: Status success
+    end
+    Case->>Registry: Restore previous active logger
+    Case->>Case: Restore output flags and disable logging

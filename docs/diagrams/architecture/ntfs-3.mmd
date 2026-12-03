@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Initializing
+    Initializing --> Reading: "initialize succeeds"
+    Reading --> Processing: "native records acquired"
+    Processing --> Waiting: "records dispatched"
+    Waiting --> Reading: "reader remains active"
+    Reading --> Stopping: "termination requested"
+    Processing --> Stopping: "termination requested"
+    Waiting --> Stopping: "termination requested"
+    Stopping --> [*]

@@ -1,0 +1,18 @@
+flowchart TD
+    Start["Candidate inventory path"] --> Exists{{"Path exists?"}}
+    Exists -->|"No"| ReturnMissing["Return"]
+    Exists -->|"Yes"| ReadFile["Read file"]
+    ReadFile --> Readable{{"Read succeeded?"}}
+    Readable -->|"No"| LogRead["Log informational message and return"]
+    Readable -->|"Yes"| ParseJson["Parse JSON"]
+    ParseJson --> Array{{"Top-level array?"}}
+    Array -->|"No"| LogParse["Log warning and return"]
+    Array -->|"Yes"| Entry["Inspect extension entry"]
+    Entry --> Shape{{"Required objects present?"}}
+    Shape -->|"No"| LogEntry["Log warning and continue"]
+    Shape -->|"Yes"| Extract["Extract typed fields"]
+    Extract --> Append["Append row"]
+    Append --> More{{"More entries?"}}
+    LogEntry --> More
+    More -->|"Yes"| Entry
+    More -->|"No"| Complete["Return results"]

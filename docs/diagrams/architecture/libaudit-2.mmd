@@ -1,0 +1,12 @@
+flowchart TD
+    Request["Input string"] --> Bounds["Set search bounds"]
+    Bounds --> Probe["Select middle entry"]
+    Probe --> Compare["Compare with table string"]
+    Compare --> Match{{"Match?"}}
+    Match -->|"Yes"| ReturnValue["Write integer value"]
+    Match -->|"No, input is smaller"| LowerHalf["Search lower half"]
+    Match -->|"No, input is larger"| UpperHalf["Search upper half"]
+    LowerHalf --> Probe
+    UpperHalf --> Probe
+    Compare --> Missing{{"Bounds exhausted?"}}
+    Missing -->|"Yes"| ReturnFailure["Return not found"]

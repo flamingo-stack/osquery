@@ -1,0 +1,10 @@
+flowchart TD
+    Remote["Osquery Remote"] --> Asio["Boost.Asio"]
+    Remote --> Beast["Boost.Beast HTTP"]
+    Remote --> OpenSSL["OpenSSL"]
+    Remote --> URI["osquery::Uri"]
+    Asio --> TCP["TCP resolver and socket"]
+    Asio --> Timer["Deadline timer"]
+    Beast --> Messages["HTTP request and response messages"]
+    OpenSSL --> TLS["TLS stream and verification"]
+    URI --> Components["Scheme, host, port, path, query, fragment"]

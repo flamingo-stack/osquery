@@ -1,0 +1,11 @@
+flowchart TD
+    Caller["osquery caller"] --> Context["magic_t inspection context"]
+    Context --> Flags["Detection and output flags"]
+    Context --> Rules["Magic rule database"]
+    Context --> Inspect["Inspection operations"]
+    Inspect --> Path["Filesystem path"]
+    Inspect --> Descriptor["Open file descriptor"]
+    Inspect --> Buffer["Memory buffer"]
+    Rules --> Inspect
+    Inspect --> Result["Classification or MIME result"]
+    Inspect --> Diagnostics["Error text and error number"]

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Client as "SQL caller"
+    participant Plugin as "SQLite SQL plugin"
+    participant Manager as "SQLite DB manager"
+    participant SQLite as "SQLite connection"
+    participant VTable as "Virtual table"
+    participant Table as "Table plugin"
+
+    Client->>Plugin: Execute SQL query
+    Plugin->>Manager: Request managed connection
+    Manager->>SQLite: Return configured in-memory database
+    Plugin->>SQLite: Prepare statement
+    SQLite->>VTable: Plan constraints and requested columns
+    VTable->>Table: Generate rows with QueryContext
+    Table-->>VTable: Return rows or generator
+    VTable-->>SQLite: Expose cursor values
+    SQLite-->>Plugin: Return result rows
+    Plugin->>Manager: Clear affected-table state
+    Plugin-->>Client: Return typed or legacy results

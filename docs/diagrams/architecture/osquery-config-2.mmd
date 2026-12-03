@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Main as "Osquery startup"
+    participant Config as "Config"
+    participant Plugin as "ConfigPlugin"
+    participant Store as "Persistent database"
+    participant Runner as "ConfigRefreshRunner"
+
+    Main->>Config: load()
+    Config->>Plugin: genConfig
+    Plugin-->>Config: source to JSON map
+    Config->>Config: update sources
+    Config->>Store: persist hashes and schedule state
+    Config->>Runner: start periodic refresh when enabled
+    Runner->>Config: refresh after each interval

@@ -1,0 +1,9 @@
+flowchart TD
+    Details["genDetailsFromAddr"] --> Platform{{"Build platform?"}}
+    Platform -->|"Linux"| LinuxStats["rtnl_link_stats"]
+    LinuxStats --> LinuxIoctl["SIOCGIFMTU, SIOCGIFMETRIC, SIOCGIFHWADDR"]
+    LinuxIoctl --> Ethtool["ETHTOOL_GSET and ETHTOOL_GDRVINFO"]
+    LinuxStats --> LinuxFlags["sysfs flags plus ifa_flags"]
+    Platform -->|"Apple or FreeBSD"| BsdStats["struct if_data"]
+    BsdStats --> Media["SIOCGIFMEDIA"]
+    Media --> Speed["Ethernet media speed"]

@@ -1,0 +1,7 @@
+flowchart LR
+    Caller["Osquery Component"] --> Interface["IDatabaseInterface"]
+    Interface --> Helpers["Database Helper Functions"]
+    Helpers --> Registry["Database Registry"]
+    Registry --> Plugin["Active DatabasePlugin"]
+    Plugin --> Persistent["rocksdb Plugin"]
+    Plugin --> Fallback["ephemeral Plugin"]

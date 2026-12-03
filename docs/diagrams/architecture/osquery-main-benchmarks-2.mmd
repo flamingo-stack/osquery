@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant OS as Operating System
+    participant Main as Benchmark Main
+    participant Test as Osquery Test Support
+    participant Log as Google Logging
+    participant Bench as Google Benchmark
+    participant Plugin as NoneLoggerPlugin
+    OS->>Main: Start process with arguments
+    Main->>Main: Select the none logger plugin
+    Main->>Test: Initialize test environment
+    Test->>Plugin: Resolve logger plugin
+    Plugin-->>Test: Return successful no-op behavior
+    Main->>Log: Initialize Google Logging
+    Main->>Bench: Initialize with process arguments
+    Bench-->>Main: Accept benchmark filters and options
+    Main->>Bench: Run specified benchmarks
+    Bench-->>OS: Return process status

@@ -1,0 +1,6 @@
+flowchart TD
+    Open["gcry_md_open"] --> Enable["Enable digest algorithm"]
+    Enable --> Key["Optional HMAC key"]
+    Key --> Write["Write one or more buffers"]
+    Write --> Read["Read digest output"]
+    Read --> Reset["Reset or close handle"]

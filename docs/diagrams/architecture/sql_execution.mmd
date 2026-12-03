@@ -1,0 +1,8 @@
+flowchart LR
+    SQLite["SQLite planner"] --> Context["QueryContext"]
+    Context --> Table["TablePlugin"]
+    Table --> Rows["QueryData"]
+    Rows --> History["Persistent query history"]
+    History --> Diff["DiffResults"]
+    Diff --> LogItem["QueryLogItem"]
+    LogItem --> JSON["JSON or event output"]

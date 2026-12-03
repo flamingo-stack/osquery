@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Created: magic_open
+    Created --> Configured: set flags or parameters
+    Configured --> Loaded: magic_load or magic_load_buffers
+    Created --> Loaded: load rules
+    Loaded --> Ready: rules accepted
+    Ready --> Inspecting: inspect input
+    Inspecting --> Ready: result returned
+    Created --> Closed: magic_close
+    Configured --> Closed: magic_close
+    Loaded --> Closed: magic_close
+    Ready --> Closed: magic_close
+    Inspecting --> Closed: magic_close
+    Closed --> [*]

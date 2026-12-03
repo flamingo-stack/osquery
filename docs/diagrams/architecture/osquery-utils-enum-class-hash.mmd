@@ -1,0 +1,5 @@
+flowchart LR
+    Caller["Osquery C++ component"] --> Include["enum_class_hash.h"]
+    Include --> Functor["osquery::EnumClassHash"]
+    Functor --> Container["std::unordered_map or std::unordered_set"]
+    Container --> EnumKey["Strongly typed enum key"]

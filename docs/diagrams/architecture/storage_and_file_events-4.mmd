@@ -1,0 +1,9 @@
+flowchart TD
+    FileEvent["FSEvents Event"] --> ActionCheck{"Action Empty?"}
+    ActionCheck -->|"Yes"| Ignore["Ignore Event"]
+    ActionCheck -->|"No"| MountCheck{"Mount Flag Set?"}
+    MountCheck -->|"Yes"| DynamicSubscribe["Subscribe To Mounted Path Wildcard"]
+    MountCheck -->|"No"| Build["Build Base Event Row"]
+    DynamicSubscribe --> Build
+    Build --> Decorate["Decorate With File Metadata And Hash Data"]
+    Decorate --> Emit["Add File Event Row"]

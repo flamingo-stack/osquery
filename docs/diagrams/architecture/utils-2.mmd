@@ -1,0 +1,9 @@
+flowchart TD
+    Start["Receive sockaddr"] --> Family["Inspect sa_family"]
+    Family -->|"AF_INET"| IPv4Size["Use sockaddr_in size"]
+    Family -->|"Other family"| IPv6Size["Use sockaddr_in6 size"]
+    IPv4Size --> Numeric["Call getnameinfo with NI_NUMERICHOST"]
+    IPv6Size --> Numeric
+    Numeric -->|"Failure"| Empty["Return empty string"]
+    Numeric -->|"Success"| Trim["Trim returned text"]
+    Trim --> Address["Return numeric address"]

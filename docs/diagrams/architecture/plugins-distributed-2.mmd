@@ -1,0 +1,6 @@
+flowchart TD
+    Start["Plugin setup"] --> ReadFlag["Read distributed TLS read endpoint"]
+    ReadFlag --> MakeRead["Build read URI"]
+    MakeRead --> WriteFlag["Read distributed TLS write endpoint"]
+    WriteFlag --> MakeWrite["Build write URI"]
+    MakeWrite --> Ready["Plugin ready"]

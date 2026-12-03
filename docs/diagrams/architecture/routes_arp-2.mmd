@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Query as "Query"
+    participant Reader as "Route reader"
+    participant Kernel as "Darwin kernel"
+    participant Decoder as "Row decoder"
+    Query->>Reader: Request route or ARP rows
+    Reader->>Kernel: Request buffer size
+    Kernel-->>Reader: Required byte count
+    Reader->>Kernel: Read route message buffer
+    Kernel-->>Reader: Variable-length messages
+    Reader->>Decoder: Pass header and address map
+    Decoder-->>Reader: Row or rejected entry
+    Reader-->>Query: Return QueryData

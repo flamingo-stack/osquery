@@ -1,0 +1,9 @@
+flowchart LR
+    Caller["Cache caller"] --> API["LRU public API"]
+    API --> Map["map_: unordered_map"]
+    API --> Queue["queue_: list of keys"]
+    Map --> Entry["ValueAndIterType"]
+    Entry --> Value["Cached value"]
+    Entry --> Iterator["Queue iterator"]
+    Queue --> Recent["Front: most recently used"]
+    Queue --> Old["Back: least recently used"]

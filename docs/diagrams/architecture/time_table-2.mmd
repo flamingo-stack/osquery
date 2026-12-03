@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller as "Table caller"
+    participant Generator as "genTime"
+    participant Clock as "System time"
+    participant Formatter as "Time conversion APIs"
+    participant Result as "QueryData"
+    Caller->>Generator: Request time table row
+    Generator->>Clock: Read current Unix time
+    Clock-->>Generator: time_t value
+    Generator->>Formatter: Convert value to UTC
+    Formatter-->>Generator: UTC struct tm
+    Generator->>Formatter: Resolve local timezone name
+    Formatter-->>Generator: Local timezone or failure
+    Generator->>Formatter: Format weekday and ISO 8601 values
+    Formatter-->>Generator: Strings or failure
+    Generator->>Result: Populate one Row
+    Result-->>Caller: Return one-row QueryData

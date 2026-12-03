@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Factory as Pipe Channel Factory
+    participant Ticket as Pipe Channel Ticket
+    participant Parent as Parent Process
+    participant Worker as Worker Process
+
+    Factory->>Ticket: Create paired pipe descriptors
+    Factory->>Parent: Create parent channel from ticket
+    Ticket-->>Parent: Transfer selected read and write descriptors
+    Factory->>Worker: Create child channel from ticket
+    Ticket-->>Worker: Transfer selected read and write descriptors
+    Parent->>Worker: Exchange table-channel messages through pipes
+    Worker-->>Parent: Return responses through pipes
+    Ticket->>Ticket: Close any descriptors not transferred

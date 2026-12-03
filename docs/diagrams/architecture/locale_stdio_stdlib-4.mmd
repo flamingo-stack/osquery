@@ -1,0 +1,9 @@
+flowchart TD
+    StreamCall["Stream or formatted-I/O call"] --> StdioWrapper["Generated stdio.h"]
+    StdioWrapper --> AliasSelect{{"Replacement or system alias?"}}
+    AliasSelect -->|"System path"| NativeStream["Native stdio function"]
+    AliasSelect -->|"Configured replacement"| ReplacementStream["Gnulib replacement function"]
+    StdioWrapper --> FormatCheck["Compiler format attributes"]
+    NativeStream --> StreamResult["I/O result and stream state"]
+    ReplacementStream --> StreamResult
+    FormatCheck --> CompileDiagnostic["Compile-time diagnostic"]

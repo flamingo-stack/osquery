@@ -1,0 +1,13 @@
+flowchart TD
+    Manifest["Third-party library manifest"] --> Validate["Manifest validation"]
+    Validate --> Select["Library selection and filtering"]
+    Select --> Query["NVD CPE queries"]
+    Query --> Normalize["CVE normalization"]
+    Normalize --> Report["Console report"]
+    Normalize --> Ignore["Ignored CVE filtering"]
+    Ignore --> Report
+    Ignore --> Dedupe["Existing issue deduplication"]
+    Dedupe --> Issues["Optional GitHub issues"]
+    Nvd[nvdlib and NVD API] --> Query
+    GitHub["GithubAPI and GitHub"] --> Dedupe
+    GitHub --> Issues

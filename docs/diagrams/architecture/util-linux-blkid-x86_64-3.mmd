@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Consumer as Consumer
+    participant Cache as Cache API
+    participant Probe as Probe API
+    participant Device as Block Device
+
+    Consumer->>Cache: Load or create cache
+    Cache->>Device: Discover device metadata
+    Device-->>Cache: Device and tag records
+    Consumer->>Cache: Resolve device or tag
+    Cache-->>Consumer: Device identity
+    Consumer->>Probe: Create and configure probe
+    Probe->>Device: Inspect superblocks, partitions, or topology
+    Device-->>Probe: NAME=value and structural results
+    Probe-->>Consumer: Structured metadata
+    Consumer->>Probe: Free probe
+    Consumer->>Cache: Release cache

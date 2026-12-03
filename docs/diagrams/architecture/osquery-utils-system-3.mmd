@@ -1,0 +1,11 @@
+flowchart TD
+    Input["struct tm input"] --> NullCheck{{"Input is null?"}}
+    NullCheck -->|"Yes"| Empty["Return empty string"]
+    NullCheck -->|"No"| Platform["Select platform formatter"]
+    Platform --> PosixFormat["POSIX asctime_r"]
+    Platform --> WindowsFormat["Windows asctime_s"]
+    PosixFormat --> Text["Return formatted text"]
+    WindowsFormat --> Status{{"Formatting succeeded?"}}
+    Status -->|"Yes"| Strip["Remove trailing newline"]
+    Status -->|"No"| Empty
+    Strip --> Text

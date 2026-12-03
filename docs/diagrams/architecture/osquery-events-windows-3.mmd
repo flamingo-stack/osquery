@@ -1,0 +1,8 @@
+flowchart TD
+    Init["Initialize Publisher"] --> Configure["Read Configuration"]
+    Configure --> Start["Start Native Worker"]
+    Start --> Acquire["Acquire Records"]
+    Acquire --> Normalize["Normalize and Enrich"]
+    Normalize --> Dispatch["Dispatch Event Context"]
+    Dispatch --> Acquire
+    Dispatch --> Stop["Stop and Release Resources"]

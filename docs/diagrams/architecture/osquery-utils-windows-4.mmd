@@ -1,0 +1,8 @@
+flowchart TD
+    Start["Receive File Shell Item"] --> ReadHeader["Read Entry Header"]
+    ReadHeader --> ReadPath["Extract Path and Embedded String"]
+    ReadPath --> ReadTime["Decode DOS Timestamps"]
+    ReadTime --> ReadIdentity["Read Version, Signature, and Identifier"]
+    ReadIdentity --> ReadMft["Read MFT Entry and Sequence When Present"]
+    ReadMft --> Build["Build ShellFileEntryData"]
+    Build --> Return["Return Structured Result"]

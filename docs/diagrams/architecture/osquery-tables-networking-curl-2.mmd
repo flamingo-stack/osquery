@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Engine as Osquery Engine
+    participant Generator as genTLSCertificate
+    participant Resolver as getaddrinfo
+    participant Socket as TCP Socket
+    participant TLS as OpenSSL TLS
+    participant Builder as fillRow
+
+    Engine->>Generator: Provide hostname, dump_certificate, and timeout constraints
+    Generator->>Resolver: Resolve host and selected port
+    Resolver-->>Generator: Return address list
+    Generator->>Socket: Create socket and apply receive timeout
+    Socket-->>Generator: Establish TCP connection
+    Generator->>TLS: Attach socket BIO and set server name
+    TLS-->>Generator: Complete TLS handshake
+    TLS-->>Builder: Return peer X509 certificate
+    Builder-->>Generator: Return populated row
+    Generator-->>Engine: Return QueryData

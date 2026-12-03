@@ -1,0 +1,34 @@
+classDiagram
+    class GithubAPI {
+        -str github_token_
+        -str source_repo_url
+        -str dest_repo_url
+        -int last_request_time
+        -bool debug
+        +debugPrint(message: str)
+        +makePostRequest(url: str, data: dict)
+        +makeGetRequest(url: str, params: dict)
+        +createIssue(title: str, content: str, labels: list)
+        +getRecentOpenIssues(creator, state, labels)
+    }
+    class GithubIssueState {
+        <<enumeration>>
+        Open
+        Close
+        All
+    }
+    class IssueCreationError {
+        <<exception>>
+    }
+    class IssuesListingError {
+        <<exception>>
+    }
+    class RequestsLibrary {
+        <<external dependency>>
+        post()
+        get()
+    }
+    GithubAPI --> GithubIssueState : consumes state value
+    GithubAPI --> IssueCreationError : raises after failed POST retries
+    GithubAPI --> IssuesListingError : raises after failed GET retries
+    GithubAPI --> RequestsLibrary : sends HTTP requests

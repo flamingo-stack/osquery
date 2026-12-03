@@ -1,0 +1,12 @@
+flowchart TD
+    Input["Windows or filesystem timestamp"] --> Kind{{"Timestamp encoding"}}
+    Kind -->|"FILETIME"| File["filetimeToUnixtime"]
+    Kind -->|"LARGE_INTEGER"| Large["longIntToUnixtime"]
+    Kind -->|"Little-endian hex"| Little["littleEndianToUnixTime"]
+    Kind -->|"FAT hex"| Fat["parseFatTime"]
+    Kind -->|"CIM datetime"| Cim["cimDatetimeToUnixtime"]
+    Cim --> File
+    Little --> File
+    Fat --> Epoch["Unix epoch seconds"]
+    File --> Epoch
+    Large --> Epoch

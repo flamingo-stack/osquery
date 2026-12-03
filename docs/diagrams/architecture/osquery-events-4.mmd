@@ -1,0 +1,8 @@
+flowchart TD
+    Event["Publisher Event"] --> Convert["Subscriber Callback Converts Event"]
+    Convert --> Batch["addBatch Rows"]
+    Batch --> Index["Time and Event Index"]
+    Index --> Store["Database Namespace"]
+    Query["Query Context Time Window"] --> Generate["generateRows"]
+    Store --> Generate
+    Generate --> Yield["Yield Matching Rows"]

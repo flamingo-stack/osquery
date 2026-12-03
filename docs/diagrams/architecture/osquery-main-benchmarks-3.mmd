@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Process Starts"] --> Select["Select the no-op logger"]
+    Select --> InitTest["Initialize osquery test support"]
+    InitTest --> InitLog["Initialize Google Logging"]
+    InitLog --> InitBench["Initialize Google Benchmark"]
+    InitBench --> RunBench["Run specified benchmarks"]
+    RunBench --> Success["Return zero"]

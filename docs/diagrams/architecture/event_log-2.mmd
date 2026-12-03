@@ -1,0 +1,48 @@
+classDiagram
+    class EvtSubscription {
+        +create(Ref&, string) Status
+        +channel() string
+        +getEvents() EventList
+        -processEvent(EVT_HANDLE)
+    }
+    class WELEvent {
+        +time_t osquery_time
+        +string datetime
+        +string source
+        +string provider_name
+        +string provider_guid
+        +string computer_name
+        +int64 event_id
+        +int64 task_id
+        +int64 level
+        +int64 pid
+        +int64 tid
+        +string keywords
+        +string data
+    }
+    class WindowsEventLogParserService {
+        +start()
+        +stop()
+        +addEventList(string, EventList)
+        +getChannelEventObjects() ChannelEventObjects
+    }
+    class WindowsEventLogSubscriptionContext {
+        +unordered_set~string~ channel_list
+        +vector~double~ character_frequency_map
+    }
+    class WindowsEventLogEC {
+        +string channel
+        +PropertyTreeList event_objects
+    }
+    class WindowsEventLogPublisher {
+        +shouldFire(subscription, event) bool
+        +configure()
+        +tearDown()
+        +run() Status
+        +cosineSimilarity(string, vector~double~) double
+    }
+    EvtSubscription --> WindowsEventLogParserService : supplies event XML
+    WindowsEventLogParserService --> WindowsEventLogPublisher : returns channel objects
+    WindowsEventLogPublisher --> WindowsEventLogSubscriptionContext : matches subscriptions
+    WindowsEventLogPublisher --> WindowsEventLogEC : creates event context
+    WindowsEventLogPublisher ..> WELEvent : uses normalized event model

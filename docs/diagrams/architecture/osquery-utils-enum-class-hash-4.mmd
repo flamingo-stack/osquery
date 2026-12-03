@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Code as "Caller"
+    participant Map as "Unordered container"
+    participant Hash as "EnumClassHash"
+    participant Bucket as "Hash bucket"
+    Code->>Map: "Insert or look up enum key"
+    Map->>Hash: "Invoke operator()"
+    Hash-->>Map: "Return std::size_t"
+    Map->>Bucket: "Select bucket from hash"
+    Bucket-->>Map: "Locate key or entry"
+    Map-->>Code: "Return result"

@@ -1,0 +1,12 @@
+flowchart LR
+    Query["Networking table query"] --> Routes["genRoutes"]
+    Query --> Arp["genArpCache"]
+    Routes --> Reader["Read route class"]
+    Arp --> Reader
+    Reader --> Kernel["Darwin route sysctl"]
+    Kernel --> Header["rt_msghdr"]
+    Header --> Addresses["sockaddr address map"]
+    Addresses --> RouteRow["Route row"]
+    Addresses --> ArpRow["ARP row"]
+    RouteRow --> Results["QueryData"]
+    ArpRow --> Results

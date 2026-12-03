@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Unowned
+    Unowned --> Creating: create(path)
+    Creating --> Owned: Expected contains Pidfile
+    Creating --> Failed: Expected contains Error
+    Owned --> MovedFrom: move construction or assignment
+    Owned --> Released: destructor
+    MovedFrom --> Owned: destination owns state
+    Released --> [*]
+    Failed --> [*]

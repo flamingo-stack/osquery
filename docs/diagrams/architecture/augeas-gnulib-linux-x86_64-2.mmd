@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Source as "Augeas Source"
+    participant Wrapper as "Generated Header"
+    participant Host as "Host Header"
+    participant Compiler
+
+    Source->>Wrapper: Include POSIX or GNU header
+    Wrapper->>Host: Include next system header
+    Host-->>Wrapper: Native types and declarations
+    Wrapper->>Wrapper: Apply configured aliases and guards
+    Wrapper->>Wrapper: Add portability diagnostics
+    Wrapper-->>Compiler: Unified compile-time interface
+    Compiler-->>Source: Compile Augeas code for Linux X86 64

@@ -1,0 +1,10 @@
+flowchart LR
+    Audit["macOS OpenBSM Audit"] --> Publisher["OpenBSM Event Publisher"]
+    Publisher --> Process["OpenBSM Process Subscriber"]
+    Publisher --> Login["OpenBSM SSH Login Subscriber"]
+    Process --> ProcessRows["Process Event Rows"]
+    Login --> LoginRows["Login Event Rows"]
+    Process --> PidMap["Child To Parent PID Map"]
+    PidMap --> Process
+    ProcessRows --> Stream["osquery Event Stream"]
+    LoginRows --> Stream

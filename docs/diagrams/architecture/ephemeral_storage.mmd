@@ -1,0 +1,6 @@
+flowchart TD
+    Build["Linux AArch64 Build"] --> Lexer["Generated Augeas Lexer"]
+    Lexer --> Scanner["Reentrant Flex Scanner"]
+    Scanner --> Close["augl_close_lexer"]
+    Close --> Stream["FILE Input Stream"]
+    Close --> State["Scanner Input Handle Cleared"]

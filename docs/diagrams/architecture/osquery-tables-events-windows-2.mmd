@@ -1,0 +1,37 @@
+classDiagram
+    class EventSubscriber
+    class WindowsEventLogPublisher
+    class PowershellEventSubscriber {
+        +PowershellEventSubscriber()
+        +~PowershellEventSubscriber()
+        +Status init()
+        +Status Callback(ECRef event, SCRef subscription)
+        +Status generateRow(Row row, ScriptMessageList messages, vector~double~ map)
+        +Status parseScriptMessageEvent(optional~ScriptMessage~ message, ptree event)
+        +Status processEventObject(Context context, ptree event)
+        +Status processEventExpiration(Context context)
+        -unique_ptr~PrivateData~ d_
+    }
+    class Context {
+        +vector~double~ character_frequency_map
+        +unordered_map~ScriptBlockID, ScriptMessageList~ script_state_map
+        +vector~Row~ row_list
+        +time_t last_event_expiration_time
+        +size_t invalid_event_count
+        +size_t expired_event_count
+    }
+    class ScriptMessage {
+        +size_t expected_message_count
+        +size_t message_number
+        +ScriptBlockID script_block_id
+        +string message
+        +time_t osquery_time
+        +string event_time
+        +string script_path
+        +string script_name
+    }
+    EventSubscriber <|-- PowershellEventSubscriber
+    WindowsEventLogPublisher ..> PowershellEventSubscriber : publishes events
+    PowershellEventSubscriber *-- Context : owns processing context
+    Context *-- ScriptMessage : groups fragments
+    PowershellEventSubscriber --> Row : generates

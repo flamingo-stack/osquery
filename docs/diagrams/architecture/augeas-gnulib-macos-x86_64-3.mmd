@@ -1,0 +1,9 @@
+flowchart LR
+    Locale["locale.h: locale state"] --> Format["stdio.h: formatted I/O"]
+    Types["sys/types.h: scalar types"] --> Stat["sys/stat.h: file metadata"]
+    Types --> Time["time.h: time structures"]
+    Time --> SysTime["sys/time.h: timeval and gettimeofday"]
+    Stat --> Paths["Augeas file and lens operations"]
+    Format --> Paths
+    Locale --> Format
+    SysTime --> Paths

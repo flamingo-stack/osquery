@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Augeas as "Augeas Translation Unit"
+    participant Wrapper as "Generated Gnulib Header"
+    participant Native as "macOS AArch64 Header"
+    participant Rpl as "Gnulib Replacement"
+
+    Augeas->>Wrapper: Include standard or POSIX header
+    Wrapper->>Native: include_next native declaration
+    Wrapper->>Wrapper: Apply aliases and feature guards
+    alt Replacement is enabled
+        Wrapper->>Rpl: Map public symbol to rpl_ symbol
+        Rpl-->>Augeas: Portable behavior
+    else Native implementation is used
+        Native-->>Augeas: System declaration and implementation
+    end

@@ -1,0 +1,13 @@
+flowchart TD
+    Source["benchmarks.cpp"] --> GoogleBenchmark["Google Benchmark"]
+    Source --> OsqueryFlags["Osquery Flags"]
+    Source --> LoggerAPI["Osquery Logger Interface"]
+    Source --> RegistryAPI["Osquery Registry"]
+    Source --> TestUtilities["Osquery Test Utilities"]
+    Source --> GoogleLogging["Google Logging"]
+    GoogleBenchmark --> Execution["Benchmark Execution"]
+    LoggerAPI --> NonePlugin["NoneLoggerPlugin"]
+    RegistryAPI --> NonePlugin
+    OsqueryFlags --> NonePlugin
+    TestUtilities --> TestRuntime["Test Runtime"]
+    GoogleLogging --> ProcessLogging["Process Logging Initialization"]

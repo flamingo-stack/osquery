@@ -1,0 +1,7 @@
+flowchart LR
+    Caller["osquery process clients"] --> Abstraction["PlatformProcess abstraction"]
+    Abstraction --> Posix["Osquery Process Posix"]
+    Posix --> Syscalls["POSIX process and signal system calls"]
+    Posix --> Environment["Inherited and modified environment"]
+    Posix --> Executables["Worker, extension, or Python executable"]
+    Syscalls --> Kernel["Operating-system process table"]

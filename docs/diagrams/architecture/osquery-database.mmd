@@ -1,0 +1,11 @@
+flowchart LR
+    Caller["Core or Extension Caller"] --> Facade["IDatabaseInterface Facade"]
+    Facade --> Helpers["Database Helper Functions"]
+    Helpers --> Registry["Database Registry"]
+    Registry --> Active["Active Database Plugin"]
+    Active --> Persistent["Persistent Plugin: rocksdb"]
+    Active --> Ephemeral["Ephemeral Plugin"]
+    Persistent --> Store["Persistent Backing Store"]
+    Ephemeral --> Memory["Process Memory"]
+    Reset["Reset and Lifecycle Control"] --> Registry
+    Migration["Version Migration"] --> Helpers

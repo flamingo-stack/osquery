@@ -1,0 +1,10 @@
+flowchart LR
+    OS["Windows Event Sources"] --> ETW["ETW Sessions"]
+    OS --> USN["NTFS USN Journal"]
+    OS --> WEL["Windows Event Log"]
+    ETW --> ETP["ETW Publishers"]
+    USN --> NTP["NTFS Event Publisher"]
+    WEL --> WSP["Subscription and Parser Services"]
+    ETP --> SUB["osquery Event Subscribers"]
+    NTP --> SUB
+    WSP --> SUB

@@ -1,0 +1,15 @@
+flowchart TD
+    Start["Publisher configured"] --> Channels["Read subscribed channel set"]
+    Channels --> Create["Create EvtSubscription per channel"]
+    Create --> Subscribe["Subscribe through Windows Event Log API"]
+    Subscribe --> Notify["Receive native event notification"]
+    Notify --> Capture["Capture wide-string XML event"]
+    Capture --> Queue["Send event list to parser service"]
+    Queue --> Convert["Convert XML to property tree"]
+    Convert --> Group["Group objects by channel"]
+    Group --> Publish["Build WindowsEventLogEC"]
+    Publish --> Match["Evaluate shouldFire"]
+    Match --> Deliver["Deliver matching event"]
+    Match --> Discard["Do not deliver nonmatching event"]
+    Deliver --> Continue["Continue collecting events"]
+    Discard --> Continue

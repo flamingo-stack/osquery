@@ -1,0 +1,7 @@
+flowchart TD
+    Startup["Osquery Startup"] --> Setup["setUp()"]
+    Setup --> Init["init(name, status log)"]
+    Init --> GlogConfig["Glog File Configuration"]
+    GlogConfig --> StatusBatch["Status Record Batch"]
+    StatusBatch --> LogStatus["logStatus()"]
+    LogStatus --> StatusOutput["Glog Status Output"]

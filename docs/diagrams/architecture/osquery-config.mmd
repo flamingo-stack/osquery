@@ -1,0 +1,14 @@
+flowchart TD
+    Source["Configuration source"] --> ConfigPlugin["Active ConfigPlugin"]
+    ConfigPlugin --> Config["Config singleton"]
+    Config --> Refresh["Refresh and validation"]
+    Refresh --> Sources["Source hashes"]
+    Refresh --> Packs["Schedule and query packs"]
+    Refresh --> Parsers["ConfigParserPlugin registry"]
+    Packs --> Filter["Platform, version, shard, and discovery checks"]
+    Filter --> Queries["Scheduled queries"]
+    Queries --> Database["Persistent database state"]
+    Database --> Denylist["Failure denylist and performance data"]
+    Config --> Reconfigure["Registry and event reconfiguration"]
+    Config --> Backup["Optional configuration backup"]
+    Backup --> Database

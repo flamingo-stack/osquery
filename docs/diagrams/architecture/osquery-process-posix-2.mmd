@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> ValidHandle
+    ValidHandle --> InvalidHandle: move construction or move assignment
+    ValidHandle --> ValidHandle: copy-independent comparison
+    InvalidHandle --> [*]
+    ValidHandle --> [*]: wrapper destruction

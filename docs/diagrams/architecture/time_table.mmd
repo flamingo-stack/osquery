@@ -1,0 +1,9 @@
+flowchart LR
+    Query["Table query"] --> Generator["genTime"]
+    Generator --> Clock["getUnixTime"]
+    Clock --> Utc["UTC tm"]
+    Clock --> Local["Local timezone"]
+    Utc --> Fields["Calendar and formatted fields"]
+    Local --> LocalName["local_timezone"]
+    Fields --> Row["One result row"]
+    LocalName --> Row

@@ -1,0 +1,18 @@
+flowchart TD
+    Start["Start Lexical Scan"] --> Match["Match Longest Input Pattern"]
+    Match --> Classification{"Token Class?"}
+    Classification -->|"Whitespace or Comment"| Skip["Update Location and Skip"]
+    Classification -->|"Keyword"| Keyword["Return Keyword Token"]
+    Classification -->|"Identifier"| Identifier["Copy Text and Return Identifier"]
+    Classification -->|"Quoted String"| String["Unescape Value and Return DQUOTED"]
+    Classification -->|"Regular Expression"| Regexp["Normalize Pattern and Return REGEXP"]
+    Classification -->|"Punctuation"| Punctuation["Return Character Token"]
+    Classification -->|"Unexpected Character"| Error["Report Syntax Error"]
+    Skip --> More["Scan More Input"]
+    Keyword --> Parser["Augeas Parser"]
+    Identifier --> Parser
+    String --> Parser
+    Regexp --> Parser
+    Punctuation --> Parser
+    Error --> More
+    More --> Match

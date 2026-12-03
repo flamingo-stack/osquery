@@ -1,0 +1,12 @@
+flowchart TD
+    Tokens["OpenBSM Token List"] --> Header["Read Header and Action"]
+    Header --> Subject["Read Audit User and PID"]
+    Subject --> Socket["Read Socket Address"]
+    Socket --> Action{"Action"}
+    Action -->|"bind"| Local["Set Local Address and Port"]
+    Action -->|"connect"| Remote["Set Remote Address and Port"]
+    Action -->|"accept"| Accepted["Set Remote Address Only"]
+    Local --> Result["Read Return Status"]
+    Remote --> Result
+    Accepted --> Result
+    Result --> Complete["Complete Row"]

@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Registered
+    Registered --> Setup: setUp
+    Setup --> Running: run loop starts
+    Setup --> Ending: setup failure
+    Running --> Running: publisher run succeeds
+    Running --> Ending: stop or failure
+    Ending --> TornDown: tearDown
+    TornDown --> [*]

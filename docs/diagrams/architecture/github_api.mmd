@@ -1,0 +1,11 @@
+flowchart TD
+    CveTool["CVE Tooling"] --> Client["GithubAPI"]
+    Client --> Post["POST Issue Endpoint"]
+    Client --> Get["GET Issue Endpoint"]
+    Client --> Pace["Five Second Request Pacing"]
+    Client --> Retry["Three Attempt Retry Loops"]
+    Client --> State["GithubIssueState"]
+    Client --> CreateError["IssueCreationError"]
+    Client --> ListingError["IssuesListingError"]
+    Post --> Github["GitHub REST API"]
+    Get --> Github

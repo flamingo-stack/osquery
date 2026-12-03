@@ -1,0 +1,7 @@
+flowchart LR
+    BuildConfig["Augeas gnulib build configuration"] --> LocaleHeader["Generated locale.h wrapper"]
+    BuildConfig --> StdioHeader["Generated stdio.h wrapper"]
+    SystemLocale["System locale.h and xlocale.h"] --> LocaleHeader
+    SystemStdio["System stdio.h, stdarg.h, and sys/types.h"] --> StdioHeader
+    LocaleHeader --> Consumer["Augeas and dependent C or C++ translation units"]
+    StdioHeader --> Consumer

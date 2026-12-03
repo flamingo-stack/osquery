@@ -1,0 +1,7 @@
+flowchart LR
+    FactoryBase["Table Channel Factory Base"] --> Factory["Pipe Channel Factory"]
+    Factory --> Ticket["Pipe Channel Ticket"]
+    Factory --> PipeChannel["Pipe Channel"]
+    Ticket --> PipeChannel
+    PipeChannel --> Parent["Parent Process"]
+    PipeChannel --> Child["Worker Process"]

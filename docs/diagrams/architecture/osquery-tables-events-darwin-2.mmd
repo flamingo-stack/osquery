@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant OS as "macOS Source"
+    participant Pub as "Event Publisher"
+    participant Sub as "Event Subscriber"
+    participant Row as "osquery Row"
+
+    OS->>Pub: Emit native event
+    Pub->>Sub: Invoke Callback
+    Sub->>Sub: Decode context and apply filters
+    Sub->>Row: Populate normalized columns
+    Sub->>Pub: Add row to event stream

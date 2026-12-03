@@ -1,0 +1,34 @@
+classDiagram
+    class dm_config_tree {
+        configuration source
+        configuration nodes
+    }
+    class dm_config_node {
+        setting name
+        setting value
+        child nodes
+    }
+    class profile {
+        dm_list list
+        config_source_t source
+        const char name
+        dm_config_tree cft
+    }
+    class profile_params {
+        char dir
+        profile global_command_profile
+        profile global_metadata_profile
+        dm_list profiles_to_load
+        dm_list profiles
+        profile shell_profile
+    }
+    class cft_check_handle {
+        cmd_context cmd
+        dm_config_tree cft
+        config_source_t source
+        status per setting
+    }
+    dm_config_tree "1" *-- "many" dm_config_node
+    profile --> dm_config_tree : owns or references
+    profile_params o-- profile : manages
+    cft_check_handle --> dm_config_tree : validates

@@ -1,0 +1,10 @@
+flowchart TD
+    Caller["Osquery caller"] --> Input["Buffer or file path"]
+    Caller --> Selection["Hash algorithm selection"]
+    Selection --> HashObject["Hash object"]
+    Input --> HashObject
+    HashObject --> Digest["Encoded digest"]
+    Input --> FileHelper["File hashing helper"]
+    Selection --> FileHelper
+    FileHelper --> Digest
+    FileHelper --> MultiResult["MultiHashes result"]

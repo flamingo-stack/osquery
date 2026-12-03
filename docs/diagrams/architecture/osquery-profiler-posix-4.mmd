@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller as Instrumented Operation
+    participant Profiler as CodeProfiler
+    participant OS as Resource APIs
+    participant Metrics as Numeric Monitoring
+    participant Log as Logger
+    Caller->>Profiler: Construct with metric names
+    Profiler->>OS: Capture start rusage
+    OS-->>Profiler: Start snapshot or error
+    Profiler->>Profiler: Capture steady clock
+    Caller->>Caller: Execute operation
+    Caller->>Profiler: Scope exit and destructor
+    Profiler->>OS: Capture end rusage
+    OS-->>Profiler: End snapshot or error
+    Profiler->>Profiler: Calculate resource and time differences
+    Profiler->>Metrics: Record minimum and sum measurements
+    Profiler->>Log: Report unsupported or invalid conditions

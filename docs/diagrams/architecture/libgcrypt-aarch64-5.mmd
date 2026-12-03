@@ -1,0 +1,7 @@
+flowchart LR
+    Parameters["Key parameters S-expression"] --> Generate["gcry_pk_genkey"]
+    Generate --> KeyPair["Public and private S-expressions"]
+    KeyPair --> Sign["Sign with private key"]
+    KeyPair --> Encrypt["Encrypt with public key"]
+    Sign --> Verify["Verify with public key"]
+    Encrypt --> Decrypt["Decrypt with private key"]

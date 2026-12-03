@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Create with admin directory"] --> IsDir{{"Directory exists?"}}
+    IsDir -->|"no"| Invalid["InvalidAdminDirPath"]
+    IsDir -->|"yes"| Status["Check readable status file"]
+    Status -->|"no"| NotDpkg["NotADpkgAdminDir"]
+    Status -->|"yes"| Configure["Configure libdpkg paths"]
+    Configure --> Ready["Return IDpkgQuery pointer"]

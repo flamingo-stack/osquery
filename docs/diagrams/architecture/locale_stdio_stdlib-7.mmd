@@ -1,0 +1,8 @@
+flowchart TD
+    Configure["Augeas and Gnulib configuration"] --> Generate["Generate macOS x86_64 headers"]
+    Generate --> Include["Augeas includes wrapper"]
+    Include --> Native["Include native macOS declarations"]
+    Native --> Select["Select aliases, replacements, or warnings"]
+    Select --> Compile["Compile Augeas"]
+    Compile --> Link["Link against selected system or Gnulib symbols"]
+    Link --> Runtime["Augeas runtime behavior"]

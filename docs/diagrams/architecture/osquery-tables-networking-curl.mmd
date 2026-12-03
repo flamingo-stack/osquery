@@ -1,0 +1,10 @@
+flowchart TD
+    QueryEngine["Osquery Table Query Engine"] --> Generator["genTLSCertificate"]
+    Generator --> Connector["getTLSCertificate"]
+    Connector --> Resolver["getaddrinfo and addrinfo"]
+    Resolver --> Socket["Platform TCP Socket"]
+    Socket --> OpenSSL["OpenSSL TLS APIs"]
+    OpenSSL --> Certificate["Peer X509 Certificate"]
+    Certificate --> RowBuilder["fillRow"]
+    RowBuilder --> Results["QueryData Results"]
+    Results --> QueryEngine

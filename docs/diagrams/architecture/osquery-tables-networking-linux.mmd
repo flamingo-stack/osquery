@@ -1,0 +1,12 @@
+flowchart TD
+    QueryEngine["Osquery Query Engine"] --> LinuxTables["Linux Networking Tables"]
+    LinuxTables --> SocketDiag["INET Socket Diagnostics"]
+    LinuxTables --> Firewall["iptables Proxy"]
+    LinuxTables --> Routes["Route Table Reader"]
+    SocketDiag --> KernelDiag["Linux INET Diagnostic API"]
+    Firewall --> LibIptc["libiptc"]
+    Routes --> Netlink["NETLINK_ROUTE"]
+    Routes --> PosixUtils["POSIX Network Utilities"]
+    KernelDiag --> Kernel["Linux Kernel"]
+    LibIptc --> Kernel
+    Netlink --> Kernel

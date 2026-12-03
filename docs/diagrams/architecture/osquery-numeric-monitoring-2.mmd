@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Caller as "Telemetry caller"
+    participant API as "monitoring::record"
+    participant Buffer as "PreAggregationBuffer"
+    participant Service as "PreAggregationFlusher"
+    participant Registry as "Plugin registry"
+    participant Plugin as "Numeric monitoring plugin"
+
+    Caller->>API: Record path, value, aggregation, and timestamp
+    API->>API: Check enable_numeric_monitoring
+    API->>Buffer: Add point when buffering is enabled
+    Service->>Buffer: Flush after configured interval
+    Buffer->>Registry: Dispatch path, value, aggregation, timestamp, and sync
+    Registry->>Plugin: Invoke configured plugin
+    Plugin-->>Registry: Return plugin status
+    Registry-->>Buffer: Return dispatch status

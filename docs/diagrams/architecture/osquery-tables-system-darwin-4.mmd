@@ -1,0 +1,11 @@
+flowchart LR
+    Pids["Constrained PID set"] --> Fds["proc_pidinfo descriptor list"]
+    Fds --> Kind{{"Vnode or socket?"}}
+    Kind -->|"Vnode"| File["proc_pidfdinfo vnode path"]
+    Kind -->|"Socket"| Socket["proc_pidfdinfo socket info"]
+    Socket --> Inet{{"Internet or Unix family?"}}
+    Inet -->|"Internet"| Network["Decode addresses, ports, and TCP state"]
+    Inet -->|"Unix"| Unix["Decode socket path"]
+    File --> Rows["Emit rows"]
+    Network --> Rows
+    Unix --> Rows

@@ -1,0 +1,8 @@
+flowchart TD
+    Request["Diagnostic Request"] --> Identity["inet_diag_sockid"]
+    Request --> StateMask["State and Protocol Filters"]
+    Request --> Bytecode["Optional Bytecode Filter"]
+    KernelResponse["Kernel Diagnostic Response"] --> Message["inet_diag_msg"]
+    Message --> Identity
+    Message --> Memory["inet_diag_meminfo Extension"]
+    Message --> Vegas["tcpvegas_info Extension"]

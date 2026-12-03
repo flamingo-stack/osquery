@@ -1,0 +1,12 @@
+flowchart TD
+    HardwareSource["IOKit Device Event"] --> HardwareContext["IOKit Event Context"]
+    HardwareContext --> HardwareCallback["Hardware Callback"]
+    HardwareCallback --> HardwareMapping["Map Device Fields"]
+    HardwareMapping --> HardwareRow["Hardware Row"]
+
+    InteractionSource["Event Tapping Notification"] --> InteractionContext["Event Tapping Context"]
+    InteractionContext --> InteractionCallback["User Interaction Callback"]
+    InteractionCallback --> InteractionRow["Empty Interaction Row"]
+
+    HardwareRow --> EventStorage["osquery Event Stream"]
+    InteractionRow --> EventStorage

@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Consumer as "Pidfile Consumer"
+    participant API as "Pidfile API"
+    participant FS as "Filesystem"
+    Consumer->>API: create(path)
+    API->>FS: Open or create pidfile
+    FS-->>API: File handle or failure
+    API->>FS: Acquire file lock
+    FS-->>API: Lock result
+    API-->>Consumer: Expected<Pidfile, Error>
+    Consumer->>API: read(path)
+    API->>FS: Read pidfile content
+    FS-->>API: Text or failure
+    API-->>Consumer: Expected<uint64_t, Error>
+    Consumer->>API: Destroy managed Pidfile
+    API->>FS: Close and clean up resource

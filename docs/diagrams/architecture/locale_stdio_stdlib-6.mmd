@@ -1,0 +1,10 @@
+flowchart TD
+    GnulibMacros["Shared Gnulib declaration macros"] --> Locale["locale.h"]
+    GnulibMacros --> Stdio["stdio.h"]
+    GnulibMacros --> Stdlib["stdlib.h"]
+    Locale --> LocaleTypes["lconv and locale_t"]
+    Stdio --> StdioTypes["FILE, va_list, obstack"]
+    Stdlib --> StdlibTypes["size_t and random_data"]
+    LocaleTypes --> AugeasBuild["Augeas macOS x86_64 build"]
+    StdioTypes --> AugeasBuild
+    StdlibTypes --> AugeasBuild

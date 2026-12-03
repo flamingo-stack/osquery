@@ -1,0 +1,18 @@
+classDiagram
+    class Plugin {
+        <<interface>>
+        +call(request, response) Status
+    }
+    class DistributedPlugin {
+        <<abstract>>
+        +getQueries(json) Status
+        +writeResults(json) Status
+        +call(request, response) Status
+    }
+    class TLSDistributedPlugin {
+        +setUp() Status
+        +getQueries(json) Status
+        +writeResults(json) Status
+    }
+    Plugin <|-- DistributedPlugin
+    DistributedPlugin <|-- TLSDistributedPlugin

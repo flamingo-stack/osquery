@@ -1,0 +1,8 @@
+flowchart LR
+    Query["osquery table query"] --> Generator["genWindowsFirewallRules"]
+    Generator --> Policy["INetFwPolicy2"]
+    Policy --> Rules["INetFwRules"]
+    Rules --> Enumerator["IEnumVARIANT"]
+    Enumerator --> Model["WindowsFirewallRule"]
+    Model --> Renderer["renderWindowsFirewallRules"]
+    Renderer --> Rows["QueryData rows"]

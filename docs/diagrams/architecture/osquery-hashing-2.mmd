@@ -1,0 +1,31 @@
+classDiagram
+    class HashType {
+        <<enumeration>>
+        HASH_TYPE_MD5
+        HASH_TYPE_SHA1
+        HASH_TYPE_SHA256
+    }
+    class HashEncodingType {
+        <<enumeration>>
+        HASH_ENCODING_TYPE_HEX
+        HASH_ENCODING_TYPE_BASE64
+    }
+    class Hash {
+        -HashType algorithm_
+        -HashEncodingType encoding_
+        -void* ctx_
+        -size_t length_
+        +Hash(HashType algorithm)
+        +Hash(HashType algorithm, HashEncodingType encoding)
+        +void update(const void* buffer, size_t size)
+        +string digest()
+    }
+    class MultiHashes {
+        +int mask
+        +string md5
+        +string sha1
+        +string sha256
+    }
+    Hash --> HashType : selects
+    Hash --> HashEncodingType : renders
+    Hash ..> MultiHashes : file helper returns

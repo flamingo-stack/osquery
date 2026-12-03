@@ -1,0 +1,6 @@
+flowchart LR
+    Structure["Formatted SMBIOS Structure"] --> Index["String Index"]
+    Strings["NUL-Terminated String Area"] --> Decoder["dmiString"]
+    Index --> Decoder
+    Limit["Maximum Text Length"] --> Decoder
+    Decoder --> Text["Decoded std::string"]

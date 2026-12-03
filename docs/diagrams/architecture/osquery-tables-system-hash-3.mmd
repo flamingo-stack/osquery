@@ -1,0 +1,15 @@
+flowchart TD
+    Request["File hash request"] --> Stat["Read current stat metadata"]
+    Stat --> Lookup["Look up path in cache"]
+    Lookup --> Present{{"Cached entry exists?"}}
+    Present -->|"no"| Capacity{{"Cache at capacity?"}}
+    Capacity -->|"yes"| Evict["Remove up to five LRU entries"]
+    Capacity -->|"no"| Calculate["Calculate MD5, SHA-1, SHA-256"]
+    Evict --> Calculate
+    Present -->|"yes"| Compare["Compare inode, mtime, and size"]
+    Compare --> Valid{{"Metadata unchanged?"}}
+    Valid -->|"yes"| Reuse["Reuse cached digests and refresh access time"]
+    Valid -->|"no"| Calculate
+    Calculate --> Store["Store metadata and digests"]
+    Store --> Return["Return MultiHashes"]
+    Reuse --> Return

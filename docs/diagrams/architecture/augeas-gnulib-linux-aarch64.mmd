@@ -1,0 +1,7 @@
+flowchart TD
+    Source["Augeas Source"] --> Include["Generated Gnulib Include Path"]
+    Include --> Native["Native Linux Aarch64 Header"]
+    Native --> Normalize["Gnulib Type And Declaration Normalization"]
+    Normalize --> Compile["Augeas Compilation"]
+    Normalize --> Diagnostics["Portability Diagnostics"]
+    Normalize --> Replacements["Configured Replacement Symbols"]

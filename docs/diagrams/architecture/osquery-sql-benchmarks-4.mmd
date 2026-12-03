@@ -1,0 +1,12 @@
+flowchart TD
+    State["Benchmark State"] --> Width["Set kWideCount for wide cases"]
+    State --> Register["Register Table Plugin"]
+    Register --> Schema["Request Table Columns"]
+    Schema --> Attach["Attach Virtual Table"]
+    Attach --> Query["Run SELECT"]
+    Query --> Materialized["Materialized generate"]
+    Query --> Yielded["RowYield generator"]
+    Materialized --> Rows["QueryData rows"]
+    Yielded --> Rows
+    Rows --> Clear["Clear Affected Tables"]
+    Clear --> Query

@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Query as "osquery query"
+    participant Table as "systemd units table"
+    participant Bus as "system D-Bus"
+    participant Manager as "systemd manager"
+    Query->>Table: Request unit rows
+    Table->>Bus: Connect to system bus
+    Table->>Manager: ListUnits
+    Manager-->>Table: Unit metadata
+    loop each unit
+        Table->>Manager: GetStringProperty
+        Manager-->>Table: Property value
+    end
+    Table-->>Query: Normalized unit rows

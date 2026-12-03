@@ -1,0 +1,7 @@
+flowchart LR
+    Producers["Query And Status Producers"] --> LoggerContract["LoggerPlugin Contract"]
+    LoggerContract --> FilesystemLogger["Filesystem Logger Plugin"]
+    FilesystemLogger --> QueryFiles["Differential And Snapshot Files"]
+    FilesystemLogger --> Glog["Glog Status Output"]
+    Registry["Plugin Registry"] --> FilesystemLogger
+    CoreStatus["StatusLogLine Records"] --> FilesystemLogger

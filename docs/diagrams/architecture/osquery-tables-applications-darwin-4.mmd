@@ -1,0 +1,13 @@
+flowchart TD
+    Start["Start Browser Plug-in Scan"] --> SystemCheck{{"System UID Requested?"}}
+    SystemCheck -->|"Yes"| SystemScan["Scan System Plug-in Directory"]
+    SystemCheck -->|"No"| UserScan["Resolve User Directories"]
+    SystemScan --> UserScan
+    UserScan --> Candidate["Inspect Candidate Directory"]
+    Candidate --> InfoCheck{{"Contents/Info.plist Exists?"}}
+    InfoCheck -->|"No"| Next["Skip Candidate"]
+    InfoCheck -->|"Yes"| Parse["Parse Plug-in Metadata"]
+    Parse --> Disabled["Mark Disabled Scope if Applicable"]
+    Disabled --> Emit["Emit Plug-in Row"]
+    Next --> Finish["Continue or Finish"]
+    Emit --> Finish

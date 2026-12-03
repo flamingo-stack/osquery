@@ -1,0 +1,6 @@
+flowchart LR
+    Producer["Linux event producer"] -->|"EventList batches"| Table["BPF Process Events Table"]
+    Table -->|"TablePlugin rows"| SQL["osquery SQL query engine"]
+    Service["Linux Events Service"] -->|"start and stop lifecycle"| Producer
+    Service -->|"receives table reference"| Table
+    Factory["Expected factory"] -->|"creates shared table"| Table

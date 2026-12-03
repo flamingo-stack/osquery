@@ -1,0 +1,9 @@
+flowchart TD
+    Base["Base Configuration Tree"] --> Merge["merge_config_tree"]
+    Additional["Additional Configuration Tree"] --> Merge
+    Mode{{"Merge Mode"}} --> Merge
+    Merge --> Raw["Raw Replacement"]
+    Merge --> Tags["Tag-Aware Selective Merge"]
+    Override["String Or Profile Override"] --> Effective["Effective Configuration"]
+    Raw --> Effective
+    Tags --> Effective

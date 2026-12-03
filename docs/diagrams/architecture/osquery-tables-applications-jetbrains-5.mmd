@@ -1,0 +1,7 @@
+flowchart TD
+    UserState["User Identity And Home Directories"] --> JetBrains["Osquery Tables Applications Jetbrains"]
+    FileState["JetBrains Product And Plugin Files"] --> JetBrains
+    Platform["Runtime Platform"] --> JetBrains
+    JetBrains --> Inventory["SQL Plugin Inventory"]
+    ArchiveLib["libarchive"] --> JetBrains
+    TableApi["osquery Table API"] --> JetBrains

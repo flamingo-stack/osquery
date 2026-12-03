@@ -1,0 +1,22 @@
+flowchart TD
+    Start["Hash table request"] --> NamespaceCheck{{"Namespace constraint?"}}
+    NamespaceCheck -->|"yes"| NamespaceRun["Generate within namespace"]
+    NamespaceCheck -->|"no"| DirectRun["Generate directly"]
+    NamespaceRun --> Implementation["genHashImpl"]
+    DirectRun --> Implementation
+    Implementation --> PathConstraints["Read path EQUALS constraints"]
+    PathConstraints --> ExpandPaths["Expand path LIKE patterns"]
+    ExpandPaths --> PathLoop["Inspect each candidate path"]
+    PathLoop --> RegularPath{{"Regular file?"}}
+    RegularPath -->|"yes"| OneFile["Generate row for file"]
+    RegularPath -->|"no"| DirectoryConstraints["Read directory EQUALS constraints"]
+    OneFile --> DirectoryConstraints
+    DirectoryConstraints --> ExpandDirectories["Expand directory LIKE patterns"]
+    ExpandDirectories --> DirectoryLoop["Inspect each candidate directory"]
+    DirectoryLoop --> RegularDirectory{{"Directory?"}}
+    RegularDirectory -->|"yes"| Enumerate["Enumerate direct children"]
+    RegularDirectory -->|"no"| Complete["Return results"]
+    Enumerate --> ChildCheck{{"Regular child file?"}}
+    ChildCheck -->|"yes"| OneFile
+    ChildCheck -->|"no"| DirectoryLoop
+    DirectoryLoop --> Complete

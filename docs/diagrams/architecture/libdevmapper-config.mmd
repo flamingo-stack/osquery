@@ -1,0 +1,10 @@
+flowchart TD
+    Callers["LVM And Device-Mapping Callers"] --> Context["cmd_context"]
+    Context --> Sources["Configuration Sources"]
+    Sources --> Trees["dm_config_tree"]
+    Definitions["config_settings.h Definitions"] --> DefTree["Configuration Definition Trees"]
+    Trees --> Merge["Merge And Override Operations"]
+    DefTree --> Validate["Validation And Default Resolution"]
+    Merge --> Lookup["Typed Configuration Lookup"]
+    Validate --> Lookup
+    Lookup --> Runtime["Effective Runtime Settings"]

@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Running
+    Running --> ShutdownRequested: requestShutdown
+    ShutdownRequested --> StoppingServices: main thread enters shutdown
+    StoppingServices --> StoppingEvents: services joined
+    StoppingEvents --> ClosingDatabase: event loops ended
+    ClosingDatabase --> PlatformTeardown: database closed
+    PlatformTeardown --> [*]: return exit code
+    StoppingServices --> ForcedExit: alarm timeout
+    ForcedExit --> [*]

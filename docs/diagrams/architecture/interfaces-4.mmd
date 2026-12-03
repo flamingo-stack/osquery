@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Caller as Query caller
+    participant Generator as Interface generator
+    participant OS as Operating system
+    participant Utils as POSIX utilities
+    participant Rows as QueryData
+    Caller->>Generator: Request address or detail rows
+    Generator->>OS: getifaddrs
+    OS-->>Generator: ifaddrs list
+    alt Address query
+        Generator->>Utils: Format address and mask
+        Utils-->>Generator: Text representations
+        Generator->>Rows: Append address row
+    else Detail query
+        Generator->>Utils: Format MAC address
+        Utils-->>Generator: MAC text
+        Generator->>OS: Read counters and link properties
+        OS-->>Generator: Platform values or ioctl failure
+        Generator->>Rows: Append detail row
+    end
+    Generator->>OS: freeifaddrs
+    Generator-->>Caller: QueryData

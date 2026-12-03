@@ -1,0 +1,5 @@
+flowchart TD
+    Platform["Operating-System SMBIOS Discovery"] --> Bytes["Table Bytes And Size"]
+    Bytes --> Shared["Shared Osquery Tables System Smbios Helpers"]
+    Shared --> Rows["Portable QueryData Generation"]
+    Rows --> SQL["osquery SQL Table Interface"]

@@ -1,0 +1,12 @@
+flowchart TD
+    Start["launchIntoShell"] --> Init["Initialize shell state and SQLite"]
+    Init --> Shortcut{"Shortcut flag?"}
+    Shortcut -->|"--L or --A"| Meta["Run table listing or table selection"]
+    Shortcut -->|"--pack"| Pack["Run matching configuration pack"]
+    Shortcut -->|"CLI argument"| Argument["Run SQL or dot command"]
+    Shortcut -->|"No argument"| Input["Process terminal or standard input"]
+    Meta --> Cleanup["Release pretty-print state"]
+    Pack --> Cleanup
+    Argument --> Cleanup
+    Input --> Cleanup
+    Cleanup --> Finish["Return shell status"]

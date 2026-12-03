@@ -1,0 +1,15 @@
+flowchart LR
+    Kernel["Linux kernel event sources"] --> Audit["Audit Netlink"]
+    Kernel --> Bpf["BPF syscall tracing"]
+    Kernel --> Inotify["inotify filesystem watches"]
+    Kernel --> Udev["udev monitor"]
+    Rsyslog["rsyslog JSON FIFO"] --> Syslog["Syslog publisher"]
+    Audit --> AuditPublisher["Audit event publisher"]
+    Bpf --> State["Process and socket state tracker"]
+    State --> BpfPublisher["BPF event publisher"]
+    Inotify --> EventFactory["osquery event publisher framework"]
+    Udev --> EventFactory
+    Syslog --> EventFactory
+    AuditPublisher --> EventFactory
+    BpfPublisher --> EventFactory
+    EventFactory --> Subscribers["Event subscribers and Linux event tables"]

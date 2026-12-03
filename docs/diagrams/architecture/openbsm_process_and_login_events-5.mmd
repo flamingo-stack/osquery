@@ -1,0 +1,5 @@
+flowchart LR
+    LoginEvent["OpenSSH Audit Event"] --> Tokens["Header, Subject, And Text Tokens"]
+    Tokens --> LoginRow["Build Login Row"]
+    LoginRow --> Message["Prefix Text With OpenSSH"]
+    Message --> AddLogin["Add Login Row"]

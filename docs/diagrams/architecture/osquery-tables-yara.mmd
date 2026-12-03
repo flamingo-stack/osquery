@@ -1,0 +1,9 @@
+flowchart TD
+    Config["YARA and file_paths configuration"] --> Subscriber["YARA event subscriber"]
+    Subscriber --> Publisher["Platform file-event publisher"]
+    Publisher --> Callback["YARA event callback"]
+    Callback --> Category["Resolve category and rule groups"]
+    Category --> Rules["Compiled YARA rules"]
+    Rules --> Scan["Scan changed file"]
+    Scan --> Result["Populate match result row"]
+    Result --> Output["Emit event row"]

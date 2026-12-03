@@ -1,0 +1,8 @@
+flowchart TD
+    Start["Read rule protocol"] --> Icmp{"ICMP protocol?"}
+    Icmp -->|"No"| Ports["Read local and remote ports"]
+    Icmp -->|"Yes"| Codes["Read ICMP types and codes"]
+    Ports --> Profiles["Read profile bitmask"]
+    Codes --> Profiles
+    Profiles --> Service["Read service name"]
+    Service --> Complete["Return WindowsFirewallRule"]

@@ -1,0 +1,11 @@
+flowchart LR
+    Caller["Shell, daemon, scheduler, or extension"] --> SQLPlugin["SQLite SQL plugin"]
+    SQLPlugin --> DBManager["SQLite DB manager"]
+    DBManager --> Connection["Managed or transient SQLite connection"]
+    Connection --> Authorizer["SQLite authorizer"]
+    Connection --> Functions["Osquery SQL functions"]
+    Connection --> VirtualTables["Attached virtual tables"]
+    VirtualTables --> Registry["Table registry"]
+    Registry --> TablePlugin["Table plugin or extension"]
+    TablePlugin --> Rows["Generated rows or row generator"]
+    Connection --> Results["Typed query results"]

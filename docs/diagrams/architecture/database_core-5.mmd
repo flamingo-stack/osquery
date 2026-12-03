@@ -1,0 +1,11 @@
+flowchart TD
+    Input["Input bytes"] --> Buffer["Active YY_BUFFER_STATE"]
+    Buffer --> Match["Flex DFA tables"]
+    Match --> Rule["Select lexical rule"]
+    Rule --> Skip["Skip whitespace or comment text"]
+    Rule --> Value["Populate yylval and YYLTYPE"]
+    Rule --> Error["Report syntax error"]
+    Value --> Token["Return parser token"]
+    Skip --> Match
+    Error --> Continue["Continue or terminate scan"]
+    Token --> Parser["Parser consumes token"]

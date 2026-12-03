@@ -1,0 +1,11 @@
+flowchart LR
+    Input["Caller input"] --> Select["Select lookup direction"]
+    Select -->|"Name to value"| StringTable["Sorted string offsets"]
+    Select -->|"Value to name"| IntegerTable["Direct or sorted integer table"]
+    StringTable --> Search["Binary search"]
+    IntegerTable --> Search
+    Search --> Offset["Resolved string offset"]
+    Search --> Number["Resolved integer"]
+    Offset --> Buffer["Shared string buffer"]
+    Buffer --> Name["String pointer"]
+    Number --> Result["Integer result"]

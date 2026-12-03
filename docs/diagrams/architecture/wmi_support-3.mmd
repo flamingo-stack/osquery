@@ -1,0 +1,8 @@
+flowchart LR
+    Property["WMI Property Name"] --> Object["IWbemClassObject"]
+    Object --> Variant["Native VARIANT Value"]
+    Variant --> Getter["Typed WmiResultItem Getter"]
+    Getter --> Output["C++ Output Reference"]
+    Getter --> Status["osquery Status"]
+    Status --> Consumer["Windows Table Consumer"]
+    Output --> Consumer

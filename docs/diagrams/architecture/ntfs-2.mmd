@@ -1,0 +1,6 @@
+flowchart TD
+    Native["Native USN_RECORD"] --> Parse["USNParsers extraction"]
+    Parse --> JournalRecord["USNJournalEventRecord"]
+    JournalRecord --> Normalize["Publisher normalization"]
+    Normalize --> PathRecord["NTFSEventRecord"]
+    PathRecord --> Batch["NTFSEventContext event_list"]

@@ -1,0 +1,57 @@
+classDiagram
+    class EtwEventData {
+        +EtwHeaderData Header
+        +EtwPayloadVariant Payload
+    }
+    class EtwHeaderData {
+        +EVENT_HEADER RawHeader
+        +EtwEventType Type
+        +string TypeInfo
+        +ULONGLONG WinTimestamp
+        +LONGLONG UnixTimestamp
+    }
+    class EtwProcessStartData {
+        +uint32 ProcessId
+        +uint32 ParentProcessId
+        +FILETIME CreateTime
+        +uint32 SessionId
+        +uint32 Flags
+        +string ImageName
+        +string Cmdline
+        +string MandatoryLabelSid
+        +string UserSid
+        +string UserName
+        +uint32 TokenElevationType
+        +string TokenElevationTypeInfo
+        +uint32 TokenIsElevated
+        +uint64 ProcessSequenceNumber
+        +uint64 ParentProcessSequenceNumber
+        +bool KernelDataReady
+        +bool UserDataReady
+    }
+    class EtwProcessStopData {
+        +uint32 ProcessId
+        +uint32 ParentProcessId
+        +int32 ExitCode
+        +uint32 Flags
+        +string ImageName
+        +uint32 SessionId
+        +string Cmdline
+        +string UserSid
+        +string UserName
+    }
+    class EtwDnsRequestData {
+        +uint32 ProcessId
+        +string ProcessImagePath
+        +string QueryName
+        +uint32 QueryType
+        +string QueryTypeString
+        +uint32 QueryStatus
+        +string QueryResults
+        +string UserSid
+        +string UserName
+    }
+    EtwEventData --> EtwHeaderData
+    EtwEventData --> EtwProcessStartData
+    EtwEventData --> EtwProcessStopData
+    EtwEventData --> EtwDnsRequestData

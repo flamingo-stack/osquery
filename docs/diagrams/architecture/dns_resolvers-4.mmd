@@ -1,0 +1,7 @@
+flowchart TD
+    Request["Table Request"] --> Constraint{"Namespace Constraint?"}
+    Constraint -->|"No"| Local["Run In Current Context"]
+    Constraint -->|"Yes"| Target["Run In Requested Namespace"]
+    Local --> Read["Read Resolver State"]
+    Target --> Read
+    Read --> Emit["Emit dns_resolvers Rows"]

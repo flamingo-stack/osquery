@@ -1,0 +1,15 @@
+flowchart TD
+    QueryEngine["osquery SQL Query Engine"] --> TableGenerators["Darwin Networking Table Generators"]
+    TableGenerators --> InterfaceIPv6["IPv6 Interface Generator"]
+    TableGenerators --> Routes["Route Generator"]
+    TableGenerators --> Arp["ARP Cache Generator"]
+    InterfaceIPv6 --> PosixInterfaces["POSIX Interface Helpers"]
+    InterfaceIPv6 --> DarwinSysctl["Darwin IPv6 sysctl"]
+    InterfaceIPv6 --> DarwinIoctl["IPv6 interface ioctl"]
+    Routes --> IfAddrs["getifaddrs interface map"]
+    Routes --> RouteSysctl["Darwin route sysctl"]
+    Routes --> PosixUtils["POSIX address and MAC helpers"]
+    DarwinSysctl --> Rows["Query rows"]
+    DarwinIoctl --> Rows
+    RouteSysctl --> Rows
+    PosixUtils --> Rows

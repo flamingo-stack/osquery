@@ -1,0 +1,15 @@
+flowchart TD
+    Entry["genDNSResolvers"] --> NamespaceCheck["Check Namespace Constraint"]
+    NamespaceCheck -->|"Constraint Present"| Namespaced["generateInNamespace"]
+    NamespaceCheck -->|"No Constraint"| Direct["genDNSResolversImpl"]
+    Namespaced --> Implementation["Resolver Implementation"]
+    Direct --> Implementation
+    Implementation --> Init["res_init"]
+    Init --> State["Global _res State"]
+    State --> Nameservers["Nameserver Entries"]
+    State --> SortList["Sort-list Entries"]
+    State --> SearchList["Search Domains"]
+    Nameservers --> Rows["QueryData"]
+    SortList --> Rows
+    SearchList --> Rows
+    Rows --> Close["res_close"]

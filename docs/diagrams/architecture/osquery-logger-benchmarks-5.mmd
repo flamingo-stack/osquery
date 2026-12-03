@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Preparing
+    Preparing --> DummyActive: "Register and activate dummy"
+    DummyActive --> Measuring: "Enter KeepRunning loop"
+    Measuring --> Measuring: "Execute logger operation"
+    Measuring --> Restoring: "Loop complete"
+    Restoring --> [*]: "Restore logger and flags"

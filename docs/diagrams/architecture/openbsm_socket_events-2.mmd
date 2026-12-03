@@ -1,0 +1,6 @@
+flowchart TD
+    Start["Subscriber Initialization"] --> Enabled{"Socket Audit Enabled?"}
+    Enabled -->|"No"| Disabled["Return Failure"]
+    Enabled -->|"Yes"| Subscribe["Subscribe to Connect, Bind, and Accept"]
+    Subscribe --> Wait["Wait for OpenBSM Events"]
+    Wait --> Callback["Decode Callback"]

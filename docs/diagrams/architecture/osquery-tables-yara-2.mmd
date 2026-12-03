@@ -1,0 +1,7 @@
+flowchart LR
+    FileConfig["file_paths category"] --> Paths["Monitored paths"]
+    YaraConfig["YARA file_paths category"] --> Groups["Rule-group names"]
+    Paths --> Event["File event"]
+    Groups --> Scan["YARA scan"]
+    Event --> Scan
+    Scan --> Match["Match fields"]

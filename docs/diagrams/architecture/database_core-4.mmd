@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Caller
+    participant Init as "augl_init_lexer"
+    participant Flex as "Flex scanner"
+    participant Parser
+    participant Close as "augl_close_lexer"
+
+    Caller->>Init: provide struct state
+    Init->>Init: read filename and fopen
+    Init->>Flex: augl_lex_init
+    Init->>Flex: attach state and input FILE
+    Flex-->>Init: scanner ready
+    Init-->>Caller: return 0
+    Parser->>Flex: request next token
+    Flex-->>Parser: token and semantic value
+    Parser->>Flex: request tokens until EOF
+    Flex->>Close: close input at EOF
+    Close-->>Flex: input cleared

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Build as Aarch64 build
+    participant Consumer as osquery consumer
+    participant Header as gcrypt.h
+    participant Library as Libgcrypt library
+    Build->>Header: Select generated Aarch64 interface
+    Build->>Consumer: Compile declarations and inline wrappers
+    Consumer->>Library: Open and configure cryptographic handle
+    Library-->>Consumer: Return status or output
+    Consumer->>Library: Process data or key material
+    Library-->>Consumer: Return digest, tag, ciphertext, or key result
+    Consumer->>Library: Release owned resources

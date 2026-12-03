@@ -1,0 +1,5 @@
+flowchart LR
+    Selection["Logger Selection"] --> Registry["Registry Factory"]
+    Registry --> Category["logger Category"]
+    Category --> Name["filesystem Name"]
+    Name --> Instance["FilesystemLoggerPlugin Instance"]

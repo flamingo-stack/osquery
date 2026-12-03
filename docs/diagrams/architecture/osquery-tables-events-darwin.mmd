@@ -1,0 +1,17 @@
+flowchart LR
+    Sources["macOS Event Sources"] --> Publishers["Darwin Event Publishers"]
+    Publishers --> Subscribers["Registered Event Subscribers"]
+    Subscribers --> Rows["osquery Event Rows"]
+    Rows --> Queries["Event Tables and Scheduled Queries"]
+
+    Sources --> Disk["Disk Arbitration"]
+    Sources --> Files["FSEvents"]
+    Sources --> Hardware["IOKit"]
+    Sources --> Audit["OpenBSM Audit"]
+    Sources --> Taps["Event Taps"]
+
+    Disk --> Subscribers
+    Files --> Subscribers
+    Hardware --> Subscribers
+    Audit --> Subscribers
+    Taps --> Subscribers

@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant S as Distributed Service
+    participant P as Distributed Plugin
+    participant D as Distributed Coordinator
+    participant Q as SQL Engine
+    S->>P: Provide work payload
+    D->>P: getQueries
+    P-->>D: Work JSON
+    D->>D: acceptWork
+    D->>Q: Execute pending SQL
+    Q-->>D: Rows, columns, and status
+    D->>D: addResult
+    D->>D: serializeResults
+    D->>P: writeResults
+    P-->>S: Result JSON

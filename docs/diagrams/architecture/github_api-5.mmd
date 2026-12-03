@@ -1,0 +1,17 @@
+flowchart TD
+    StartList["Start Issue Listing"] --> BuildQuery["Build 180 Day Query"]
+    BuildQuery --> RequestPage["Request Current Page"]
+    RequestPage --> StatusOk{{"Status Is 200?"}}
+    StatusOk -->|"No"| LogPageFailure["Log Failure And Count Attempt"]
+    LogPageFailure --> PageRetries{{"Three Attempts Used?"}}
+    PageRetries -->|"No"| RetryPage["Sleep Attempts Times Five Seconds"]
+    RetryPage --> RequestPage
+    PageRetries -->|"Yes"| RaiseListing["Raise IssuesListingError"]
+    StatusOk -->|"Yes"| Decode["Decode JSON Array"]
+    Decode --> Empty{{"Page Is Empty?"}}
+    Empty -->|"Yes"| ReturnBatches["Return Issue Batches"]
+    Empty -->|"No"| Append["Append Page To Batches"]
+    Append --> Full{{"Page Has 100 Issues?"}}
+    Full -->|"No"| ReturnBatches
+    Full -->|"Yes"| NextPage["Increment Page"]
+    NextPage --> RequestPage

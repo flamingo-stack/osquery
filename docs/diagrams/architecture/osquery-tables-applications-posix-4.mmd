@@ -1,0 +1,7 @@
+flowchart TD
+    Start["Start"] --> Input["Target URL Map"]
+    Input --> Collect["Collect Response Payloads"]
+    Collect --> Stamp["Associate Millisecond Timestamp"]
+    Stamp --> Parse["Parse Prometheus Payloads"]
+    Parse --> Emit["Emit QueryData Rows"]
+    Emit --> Finish["Finish"]

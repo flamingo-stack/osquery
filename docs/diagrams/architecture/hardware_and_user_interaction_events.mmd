@@ -1,0 +1,9 @@
+flowchart LR
+    Registry["Event Subscriber Registry"] --> Hardware["Hardware Event Subscriber"]
+    Registry --> Interaction["User Interaction Subscriber"]
+    Hardware --> IOKit["IOKit Event Publisher"]
+    Interaction --> Tap["Event Tapping Publisher"]
+    IOKit --> Hardware
+    Tap --> Interaction
+    Hardware --> HardwareRows["Hardware Event Rows"]
+    Interaction --> InteractionRows["User Interaction Rows"]

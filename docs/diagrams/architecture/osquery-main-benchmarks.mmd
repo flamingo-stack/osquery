@@ -1,0 +1,10 @@
+flowchart LR
+    Args["Process Arguments"] --> Main["Benchmark Main"]
+    Main --> Flag["Set logger_plugin to none"]
+    Main --> TestInit["Initialize osquery test support"]
+    Main --> GoogleLog["Initialize Google Logging"]
+    Main --> BenchmarkInit["Initialize Google Benchmark"]
+    BenchmarkInit --> BenchmarkRun["Run Selected Benchmarks"]
+    Flag --> Registry["Osquery Plugin Registry"]
+    Registry --> NoneLogger["NoneLoggerPlugin"]
+    NoneLogger --> Silent["Discard Logger Operations"]

@@ -1,0 +1,13 @@
+flowchart TD
+    Augeas["Augeas source"] --> LocaleHeader["Generated locale.h"]
+    Augeas --> StdioHeader["Generated stdio.h"]
+    Augeas --> StdlibHeader["Generated stdlib.h"]
+    LocaleHeader --> NativeLocale["Native locale headers"]
+    StdioHeader --> NativeStdio["Native stdio headers"]
+    StdlibHeader --> NativeStdlib["Native stdlib headers"]
+    LocaleHeader --> LocaleCompat["lconv and locale aliases"]
+    StdioHeader --> StdioCompat["obstack and stream aliases"]
+    StdlibHeader --> StdlibCompat["random_data and library aliases"]
+    LocaleCompat --> CompiledAugeas["Compiled Augeas"]
+    StdioCompat --> CompiledAugeas
+    StdlibCompat --> CompiledAugeas

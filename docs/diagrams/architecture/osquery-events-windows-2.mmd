@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Native as "Windows API"
+    participant Worker as "Source Worker"
+    participant Parser as "Normalizer"
+    participant Publisher as "Event Publisher"
+    participant Subscriber as "Event Subscriber"
+
+    Native->>Worker: Deliver native record
+    Worker->>Parser: Parse and enrich record
+    Parser->>Publisher: Create event context
+    Publisher->>Subscriber: Evaluate subscription
+    Subscriber->>Publisher: Consume matching event

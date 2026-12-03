@@ -1,0 +1,11 @@
+flowchart TD
+    Start["Consumer Includes Header"] --> Special{"Special Include Request?"}
+    Special -->|"Yes"| NativeOnly["Include Native Header Path"]
+    Special -->|"No"| Guard["Enter Split Include Guard"]
+    Guard --> Native["include_next Native Header"]
+    Native --> Features["Evaluate Feature Macros"]
+    Features --> StdFeatures["Configure Standard API Compatibility"]
+    Features --> TypeFeatures["Configure Platform Type Compatibility"]
+    StdFeatures --> Output["Expose Declarations, Aliases, or Warnings"]
+    TypeFeatures --> Output
+    Output --> End["Compilation Sees Effective Header Surface"]

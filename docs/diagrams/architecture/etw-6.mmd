@@ -1,0 +1,15 @@
+flowchart LR
+    KernelSource["Kernel ETW Source"] --> KernelSession["Kernel Session"]
+    UserSource["User ETW Source"] --> UserSession["User Session"]
+    KernelSession --> Callback["Registered Pre-Processor"]
+    UserSession --> Callback
+    Callback --> Header["EtwHeaderData"]
+    Callback --> Payload["Typed Payload Variant"]
+    Header --> Envelope["EtwEventData"]
+    Payload --> Envelope
+    Envelope --> ProcessPublisher["Process Publisher"]
+    Envelope --> DnsPublisher["DNS Publisher"]
+    ProcessPublisher --> ProcessContext["EtwProcessEventContext"]
+    DnsPublisher --> DnsContext["EtwDNSEventContext"]
+    ProcessContext --> EventSubscribers["Subscribers"]
+    DnsContext --> EventSubscribers

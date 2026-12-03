@@ -1,0 +1,8 @@
+flowchart TD
+    Start["Request mounted filesystems"] --> Open["Open /proc/mounts"]
+    Open --> Parse["Parse mount entries"]
+    Parse --> Auto["Is the mount autofs?"]
+    Auto -->|"Yes"| Record["Record mount without statfs"]
+    Auto -->|"No"| Stat["Call statfs on mount path"]
+    Stat --> Record
+    Record --> Result["Return MountedFilesystems"]

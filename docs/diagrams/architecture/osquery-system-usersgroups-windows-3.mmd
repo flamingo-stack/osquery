@@ -1,0 +1,9 @@
+flowchart TD
+    Start["Begin full refresh"] --> Advance["increaseGeneration"]
+    Advance --> Observe["Enumerate current Windows records"]
+    Observe --> UpdateUser["updateUser or updateGroup"]
+    UpdateUser --> More{{"More records?"}}
+    More -->|"Yes"| Observe
+    More -->|"No"| Cleanup["cleanupExpiredUsers or cleanupExpiredGroups"]
+    Cleanup --> Query["Serve indexed lookups"]
+    Query --> Start

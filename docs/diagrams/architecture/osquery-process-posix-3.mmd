@@ -1,0 +1,6 @@
+flowchart TD
+    Request["Lifecycle request"] --> Valid{{"Valid process handle?"}}
+    Valid -->|"No"| Reject["Return failure for terminating operations"]
+    Valid -->|"Yes"| Select["Select SIGKILL, SIGTERM, or SIGUSR1"]
+    Select --> Signal["Call POSIX kill"]
+    Signal --> Result["Report success or continue with notification semantics"]

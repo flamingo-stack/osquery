@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Engine as Distributed Query Engine
+    participant Plugin as TLSDistributedPlugin
+    participant Helper as TLSRequestHelper
+    participant Server as Read Endpoint
+    Engine->>Plugin: getQueries(json)
+    Plugin->>Plugin: Create JSON parameters
+    Plugin->>Plugin: Add _verb = POST
+    Plugin->>Helper: go(read URI, parameters, json, max attempts)
+    Helper->>Server: Send TLS or HTTPS request
+    Server-->>Helper: Distributed query JSON
+    Helper-->>Plugin: Populate json and return status
+    Plugin-->>Engine: Return status and query payload

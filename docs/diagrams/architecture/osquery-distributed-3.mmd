@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Periodic Distributed Cycle"] --> Pull["pullUpdates"]
+    Pull --> Accept["acceptWork"]
+    Accept --> Pending["Pending Query Queue"]
+    Pending --> Decision{{"Queries Pending?"}}
+    Decision -->|"No"| Cleanup["cleanupExpiredRunningQueries"]
+    Decision -->|"Yes"| Run["runQueries"]
+    Run --> Execute["Execute SQL and Record Status"]
+    Execute --> Add["addResult"]
+    Add --> Flush["flushCompleted"]
+    Flush --> Cleanup
+    Cleanup --> Start

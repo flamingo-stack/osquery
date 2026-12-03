@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Caller
+    participant Utils
+    participant OS as Operating system
+    Caller->>Utils: macAsString(ifaddrs)
+    alt Missing address data
+        Utils-->>Caller: Blank MAC value
+    else Linux
+        Utils->>OS: Create datagram socket
+        Utils->>OS: Query SIOCGIFHWADDR
+        OS-->>Utils: Six-byte hardware address
+        Utils->>OS: Close lookup socket
+        Utils-->>Caller: Formatted MAC text
+    else macOS or BSD-style path
+        Utils->>Utils: Read sockaddr_dl payload
+        Utils-->>Caller: Formatted MAC text
+    end

@@ -1,0 +1,11 @@
+flowchart TD
+    Start["Library metadata"] --> Version{"Version available?"}
+    Version -->|"Yes"| Exact["Build exact-version CPE"]
+    Exact --> ExactQuery["Search vulnerable matching CPE"]
+    Version -->|"No"| Date["Read manifest date"]
+    Date --> Window["Create 120-day publication window"]
+    Window --> DateQuery["Search virtual CPE"]
+    DateQuery --> More{"Current date reached?"}
+    More -->|"No"| Window
+    More -->|"Yes"| Results["Return NVD results"]
+    ExactQuery --> Results

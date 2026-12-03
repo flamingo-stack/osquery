@@ -1,0 +1,10 @@
+flowchart TD
+    Client["Augeas and osquery C or C++ sources"] --> Include["Generated compatibility header"]
+    Include --> System["macOS system header via include_next"]
+    Include --> Types["Portable types and structure definitions"]
+    Include --> Aliases["Gnulib aliases and replacement declarations"]
+    Include --> Diagnostics["Compiler diagnostics and POSIX checks"]
+    System --> API["Unified platform-facing API"]
+    Types --> API
+    Aliases --> API
+    Diagnostics --> API

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Enumerator as Windows Enumerator
+    participant Cache as UsersCache or GroupsCache
+    participant Consumer as Query Consumer
+
+    Enumerator->>Cache: increaseGeneration()
+    loop For each observed record
+        Enumerator->>Cache: updateUser() or updateGroup()
+    end
+    Enumerator->>Cache: cleanupExpiredUsers() or cleanupExpiredGroups()
+    Consumer->>Cache: Lookup by UID, GID, SID, or name
+    Cache-->>Consumer: Record vector or optional record

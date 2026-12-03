@@ -1,0 +1,13 @@
+flowchart LR
+    Caller["Telemetry caller"] --> Record["monitoring::record()"]
+    Record --> Enabled{"Monitoring enabled?"}
+    Enabled -->|"no"| Drop["Return without dispatch"]
+    Enabled -->|"yes"| Mode{"Synchronous or buffering disabled?"}
+    Mode -->|"yes"| Dispatch["Dispatch one point"]
+    Mode -->|"no"| Cache["Pre-aggregation cache"]
+    Timer["Dispatcher service"] --> Flusher["Pre-aggregation flusher"]
+    Flusher --> Cache
+    Cache --> Dispatch
+    Manual["monitoring::flush()"] --> Cache
+    Dispatch --> Registry["Registry::call()"]
+    Registry --> Plugins["Configured numeric monitoring plugins"]

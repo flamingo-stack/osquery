@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant CLI as "gentable CLI"
+    participant Spec as "Table spec"
+    participant State as "TableState"
+    participant Template as "Template engine"
+    participant File as "Generated file"
+
+    CLI->>Spec: Parse Python syntax
+    Spec->>State: Declare name, schema, attributes, and implementation
+    CLI->>State: Apply denylist and output mode
+    State->>State: Validate options and invariants
+    State->>Template: Render selected template
+    Template->>File: Write C++ output

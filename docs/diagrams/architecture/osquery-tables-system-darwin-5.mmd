@@ -1,0 +1,6 @@
+flowchart TD
+    Query["Osquery table query"] --> Constraints["Apply QueryContext constraints"]
+    Constraints --> System["Collect Darwin-native records"]
+    System --> Normalize["Normalize strings, counters, states, and addresses"]
+    Normalize --> Guard["Apply bounds and permission checks"]
+    Guard --> Output["Return QueryData or TableRows"]

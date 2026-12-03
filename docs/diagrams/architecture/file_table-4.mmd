@@ -1,0 +1,13 @@
+flowchart TD
+    WindowsQuery["Windows file query"] --> ResolvePaths["Resolve path constraints"]
+    ResolvePaths --> WindowsPathRow["genFileInfoWindows"]
+    WindowsQuery --> ResolveDirs["Resolve directory constraints"]
+    ResolveDirs --> DirectoryCheck{"Readable directory?"}
+    DirectoryCheck -->|"No"| WindowsSkip["Skip"]
+    DirectoryCheck -->|"Yes"| WindowsIterate["Enumerate immediate entries"]
+    WindowsIterate --> WindowsEntryRow["genFileInfoWindows"]
+    WindowsPathRow --> ShortcutCheck{"Shortcut columns used?"}
+    ShortcutCheck -->|"Yes"| ParseShortcut["parseLnkData"]
+    ShortcutCheck -->|"No"| WindowsOutput["Append row"]
+    ParseShortcut --> WindowsOutput
+    WindowsEntryRow --> WindowsOutput

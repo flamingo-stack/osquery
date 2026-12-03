@@ -1,0 +1,7 @@
+flowchart LR
+    WinLog["Windows Event Log"] --> Publisher["WindowsEventLogPublisher"]
+    Publisher --> Subscriber["PowershellEventSubscriber"]
+    Subscriber --> Parse["Parse Script Message"]
+    Parse --> State["Context Script State"]
+    State --> Rows["Generated osquery Rows"]
+    Rows --> Framework["Event Subscriber Framework"]

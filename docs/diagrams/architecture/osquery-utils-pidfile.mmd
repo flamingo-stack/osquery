@@ -1,0 +1,14 @@
+flowchart TD
+    Caller["Pidfile Consumer"] --> HighLevel["High-Level API"]
+    HighLevel --> Create["Pidfile::create"]
+    HighLevel --> Read["Pidfile::read"]
+    Create --> PrivateData["PrivateData Resource State"]
+    Create --> FileOps["File Operation Helpers"]
+    Read --> FileOps
+    FileOps --> CreateFile["createFile"]
+    FileOps --> LockFile["lockFile"]
+    FileOps --> ReadFile["readFile"]
+    FileOps --> WriteFile["writeFile"]
+    FileOps --> CloseFile["closeFile"]
+    FileOps --> DestroyFile["destroyFile"]
+    FileOps --> Filesystem["Operating System Filesystem"]

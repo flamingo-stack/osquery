@@ -1,0 +1,22 @@
+flowchart TD
+    Consumer["Aarch64 osquery consumer"] --> Header["Generated gcrypt.h interface"]
+    Header --> Error["Error and version compatibility"]
+    Header --> SExpression["S-expression management"]
+    Header --> MPI["Multi-precision integers and EC"]
+    Header --> Cipher["Symmetric cipher handles"]
+    Header --> Digest["Message digest handles"]
+    Header --> Mac["MAC handles"]
+    Header --> PK["Public-key operations"]
+    Header --> KDF["Key derivation"]
+    Header --> Random["Random and prime generation"]
+    Header --> Memory["Memory, logging, and callbacks"]
+    Error --> Library["Linked Libgcrypt implementation"]
+    SExpression --> Library
+    MPI --> Library
+    Cipher --> Library
+    Digest --> Library
+    Mac --> Library
+    PK --> Library
+    KDF --> Library
+    Random --> Library
+    Memory --> Library

@@ -1,0 +1,13 @@
+flowchart LR
+    Callers["Core, tables, events, and utilities"] --> Common["Common filesystem API"]
+    Common --> FileObject["PlatformFile"]
+    Common --> Paths["Path, glob, and directory operations"]
+    Common --> Safety["Access, ownership, and safety checks"]
+    FileObject --> Posix["POSIX implementation"]
+    FileObject --> Windows["Windows implementation"]
+    Posix --> KernelPosix["POSIX system calls"]
+    Windows --> KernelWindows["Windows handles and ACLs"]
+    Common --> LinuxMounts["Linux mount inspection"]
+    Common --> LinuxProc["Linux /proc inspection"]
+    LinuxMounts --> ProcMounts["/proc/mounts and statfs"]
+    LinuxProc --> ProcFiles["/proc/<pid> and /proc/net"]

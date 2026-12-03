@@ -1,0 +1,7 @@
+flowchart TD
+    Receive["Receive result JSON string"] --> Parse["Parse into JSON object"]
+    Parse --> Valid{{"JSON valid?"}}
+    Valid -->|"No"| ParseError["Return parse error"]
+    Valid -->|"Yes"| Send["Send JSON to write URI"]
+    Send --> Response["Ignore response body"]
+    Response --> ReturnStatus["Return transport status"]

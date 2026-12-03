@@ -1,0 +1,12 @@
+flowchart TD
+    Start["Scanner Running"] --> Match["Match Input"]
+    Match --> Mode{{"Current Mode"}}
+    Mode -->|"INITIAL"| InitialEof{{"End Of Input?"}}
+    Mode -->|"COMMENT"| CommentEof{{"End Of Input?"}}
+    InitialEof -->|"No"| Match
+    InitialEof -->|"Yes"| CloseNormal["augl_close_lexer"]
+    CommentEof -->|"No"| Match
+    CommentEof -->|"Yes"| Report["Report Missing Comment Terminator"]
+    Report --> CloseError["augl_close_lexer"]
+    CloseNormal --> Terminate["Terminate Scanner"]
+    CloseError --> Terminate

@@ -1,0 +1,11 @@
+flowchart TD
+    UdevEvent["Udev Event"] --> TypeCheck{"Has Device Type?"}
+    TypeCheck -->|"No"| Drop["Drop Event"]
+    TypeCheck -->|"Yes"| IdentityCheck{"Has Path Or Driver?"}
+    IdentityCheck -->|"No"| Drop
+    IdentityCheck -->|"Yes"| DisabledCheck{"Type Disabled?"}
+    DisabledCheck -->|"Yes"| Drop
+    DisabledCheck -->|"No"| Properties["Read Udev Properties"]
+    Properties --> IdentityData{"Has Path Or Model?"}
+    IdentityData -->|"No"| Drop
+    IdentityData -->|"Yes"| HardwareRow["Emit Hardware Row"]

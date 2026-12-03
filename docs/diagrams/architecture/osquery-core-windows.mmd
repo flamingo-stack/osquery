@@ -1,0 +1,10 @@
+flowchart LR
+    Consumer["Windows table or service"] --> Wmi["WMI request layer"]
+    Consumer --> Nt["Native API declarations"]
+    Wmi --> Com["COM and WMI interfaces"]
+    Wmi --> Convert["Typed result conversion"]
+    Nt --> ObjectMgr["Windows object manager"]
+    Nt --> SystemInfo["Windows system information"]
+    Com --> Windows["Windows runtime"]
+    ObjectMgr --> Windows
+    SystemInfo --> Windows

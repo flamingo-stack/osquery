@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Q as Query
+    participant G as genFilePosix
+    participant F as genFileInfoPosix
+    participant FS as POSIX filesystem
+    Q->>G: Provide path and directory constraints
+    G->>G: Expand equality and LIKE constraints
+    G->>F: Inspect each resolved path
+    F->>FS: lstat requested path
+    FS-->>F: Link state and link metadata
+    F->>FS: stat path or use link metadata
+    FS-->>F: File metadata
+    F-->>G: Append row
+    G->>FS: Enumerate readable directories
+    FS-->>G: Immediate directory entries
+    G->>F: Inspect each entry
+    F-->>G: Append row
+    G-->>Q: Return QueryData

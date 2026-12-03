@@ -1,0 +1,11 @@
+flowchart LR
+    Types["sys/types.h"] --> Stat["sys/stat.h"]
+    Types --> Stdio["stdio.h"]
+    Time["time.h"] --> Stat
+    Time --> SysTime["sys/time.h"]
+    Locale["locale.h"] --> Stdio
+    Stdio --> Augeas["Augeas Build"]
+    Stat --> Augeas
+    SysTime --> Augeas
+    Time --> Augeas
+    Types --> Augeas

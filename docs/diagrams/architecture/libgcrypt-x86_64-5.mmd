@@ -1,0 +1,8 @@
+flowchart TD
+    Params["Curve name or key parameters"] --> Context["gcry_mpi_ec_new"]
+    Context --> Point["MPI points and coordinates"]
+    Context --> Scalar["MPI scalar"]
+    Point --> Arithmetic["EC point arithmetic"]
+    Scalar --> Arithmetic
+    Arithmetic --> Validation["Curve-point validation"]
+    Arithmetic --> PublicResult["Public-key context or S-expression"]

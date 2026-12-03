@@ -1,0 +1,9 @@
+flowchart TD
+    Query["Ulimit Info Query"] --> Map["Resource Name Map"]
+    Map --> GetLimit["getrlimit"]
+    GetLimit --> Decision{{"Lookup Successful?"}}
+    Decision -->|"yes"| Normalize["Normalize Finite or Unlimited Values"]
+    Normalize --> Row["Append Limit Row"]
+    Decision -->|"no"| Log["Log Error and Continue"]
+    Row --> Result["QueryData Result"]
+    Log --> Map
