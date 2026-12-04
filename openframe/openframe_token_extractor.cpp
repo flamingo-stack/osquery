@@ -1,6 +1,27 @@
 #include "openframe_token_extractor.h"
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
+
+// True when the file is exactly a JWT: three non-empty base64url parts joined by dots.
+static bool isPlainJwt(const std::string& data) {
+    size_t parts = 1;
+    size_t part_len = 0;
+    for (char c : data) {
+        if (c == '.') {
+            if (part_len == 0) {
+                return false;
+            }
+            ++parts;
+            part_len = 0;
+        } else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_') {
+            ++part_len;
+        } else {
+            return false;
+        }
+    }
+    return parts == 3 && part_len > 0;
+}
 
 OpenframeTokenExtractor::OpenframeTokenExtractor(std::shared_ptr<OpenframeEncryptionService> encryption_service,
                                                const std::string& token_file_path)
@@ -20,11 +41,15 @@ std::string OpenframeTokenExtractor::extractToken() {
         throw std::runtime_error("Failed to open token file at: " + token_file_path_);
     }
 
-    // Read the encrypted token
-    std::string encrypted_token;
-    std::getline(token_file, encrypted_token);
+    std::string contents((std::istreambuf_iterator<char>(token_file)), std::istreambuf_iterator<char>());
     token_file.close();
 
+    if (isPlainJwt(contents)) {
+        return contents;
+    }
+
+    // Old encrypted format: its first line
+    std::string encrypted_token = contents.substr(0, contents.find('\n'));
     if (encrypted_token.empty()) {
         throw std::runtime_error("Token file is empty");
     }
