@@ -170,7 +170,7 @@ The same layer tracks process start time, checks platform selectors, and provide
 
 ## OpenFrame Integration
 
-When OpenFrame mode is enabled and an OpenFrame secret is supplied, initialization creates an encryption service, token extractor, authorization manager update, and token refresher. The initial token is read from the configured token path; failures are logged without preventing the rest of the core initialization path from reporting the problem. The integration is therefore attached to startup authentication state rather than to SQL, scheduling, or table generation.
+When OpenFrame mode is enabled, initialization creates an encryption service, token extractor, authorization manager update, and token refresher. The initial token is read from the configured token path. A token file that is exactly a JWT (three base64url parts) is used as is; anything else is the old encrypted format, decrypted with `--openframe-secret` or, when that flag is empty, with the public key old agents always passed. A failed decrypt is an error and never falls back to the plain format. `--openframe-secret` stays a defined flag for good: gflags exits on an unknown flag, and old agents and stored arguments keep passing it; failures are logged without preventing the rest of the core initialization path from reporting the problem. The integration is therefore attached to startup authentication state rather than to SQL, scheduling, or table generation.
 
 ## Component Reference
 

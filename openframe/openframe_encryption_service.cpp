@@ -5,16 +5,15 @@
 #include <sstream>
 #include <iomanip>
 
+// Public key old agents pass as --openframe-secret to encrypt the token file.
+static const char* const kLegacyTokenKey = "12345678901234567890123456789012";
+
 OpenframeEncryptionService::OpenframeEncryptionService(const std::string& secret)
-    : secret_(secret) {
-    if (secret_.empty()) {
-        throw std::runtime_error("Secret cannot be empty");
-    }
-}
+    : secret_(secret.empty() ? kLegacyTokenKey : secret) {}
 
 std::string OpenframeEncryptionService::decrypt(const std::string& data) {
-    if (secret_.empty()) {
-        throw std::runtime_error("Encryption service not initialized with secret");
+    if (secret_.size() != KEY_SIZE) {
+        throw std::runtime_error("Secret must be 32 bytes");
     }
 
     // Decode base64 data

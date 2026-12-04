@@ -160,7 +160,7 @@ FLAG(bool, ephemeral, false, "Skip pidfile and database state checks");
 
 /// OpenFrame functionality flags
 FLAG(bool, openframe_mode, false, "Enable OpenFrame mode");
-FLAG(string, openframe_secret, "", "OpenFrame secret key for authentication");
+FLAG(string, openframe_secret, "", "Key of the old encrypted token file format; ignored for a plain token file (kept for old agents)");
 FLAG(string, openframe_token_path, "", "Path to the OpenFrame token file");
 
 /// The path to the pidfile for osqueryd
@@ -210,12 +210,6 @@ void initWorkDirectories() {
 
 void initOpenFrame() {
   VLOG(1) << "OpenFrame mode enabled";
-
-  // Initialize OpenFrame components if secret is provided
-  if (FLAGS_openframe_secret.empty()) {
-    LOG(ERROR) << "OpenFrame mode enabled but secret not set";
-    return;
-  }
 
   try {
     // Create openframe token services
