@@ -87,6 +87,7 @@ jobs:
           fi
 
       - name: Install macOS Dependencies
+        if: matrix.os_arch == 'arm64'
         run: brew install ccache git git-lfs cmake python clang-format flex bison cppcheck
         shell: bash
 
@@ -157,7 +158,7 @@ jobs:
             --binary build/osquery/osqueryd --output schema/osquery-schema.json
 
       - name: ccache statistics
-        if: always()
+        if: always() && matrix.os_arch == 'arm64'
         run: ccache --show-stats
 
   build_windows:
