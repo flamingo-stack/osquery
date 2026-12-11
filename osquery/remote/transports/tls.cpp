@@ -117,11 +117,6 @@ http::Client::Options TLSTransport::getOptions() {
 
   options.follow_redirects(true).timeout(16);
 
-  if (FLAGS_openframe_mode) {
-    options.always_verify_peer(false);
-    return options;
-  } 
-  
   options.always_verify_peer(verify_peer_);
   if (server_certificate_file_.size() > 0) {
     if (!osquery::isReadable(server_certificate_file_).ok()) {
