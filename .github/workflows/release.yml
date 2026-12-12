@@ -179,7 +179,7 @@ jobs:
           time cmake --build . -j $CPU_COUNT
           
           echo "Build completed successfully"
-          lipo -info osquery/osqueryd
+          lipo osquery/osqueryd -verify_arch ${{ matrix.cmake_arch }}
 
       # Export CMake-selected .table files to JSON; SELECTs check version, columns and aliases in the built binary.
       # Verification must pass before JSON is written; it does not test JOINs or device data.

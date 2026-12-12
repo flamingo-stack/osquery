@@ -147,7 +147,7 @@ jobs:
           time cmake --build . -j $CPU_COUNT
           
           echo "Build completed successfully"
-          lipo -info osquery/osqueryd
+          lipo osquery/osqueryd -verify_arch ${{ matrix.cmake_arch }}
 
       # Export CMake-selected .table files; SELECTs check version, columns and aliases in the built binary.
       - name: Verify built table schema
