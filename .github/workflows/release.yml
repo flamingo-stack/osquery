@@ -86,7 +86,7 @@ jobs:
       matrix:
         include:
           - name: "macOS x86-64"
-            os: macos-15-intel
+            os: macos-15
             os_arch: x86-64
             cmake_arch: x86_64
             schema_arch: amd64
@@ -121,6 +121,10 @@ jobs:
       - name: Install macOS Dependencies
         run: brew install ccache git git-lfs cmake python clang-format flex bison cppcheck
         shell: bash
+
+      - name: Install Rosetta
+        if: matrix.os_arch == 'x86-64'
+        run: arch -x86_64 /usr/bin/true || sudo softwareupdate --install-rosetta --agree-to-license
 
       # ccache 4.x defaults to ~/Library/Caches/ccache on macOS
       - name: Configure ccache
@@ -175,6 +179,7 @@ jobs:
           time cmake --build . -j $CPU_COUNT
           
           echo "Build completed successfully"
+          lipo -info osquery/osqueryd
 
       # Export CMake-selected .table files to JSON; SELECTs check version, columns and aliases in the built binary.
       # Verification must pass before JSON is written; it does not test JOINs or device data.
