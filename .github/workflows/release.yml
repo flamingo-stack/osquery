@@ -74,6 +74,7 @@ jobs:
   build_macos:
     name: "Build C Client for (${{ matrix.os }} ${{ matrix.os_arch }})"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
     needs: [version]
     if: |
       github.event_name == 'push' || 
