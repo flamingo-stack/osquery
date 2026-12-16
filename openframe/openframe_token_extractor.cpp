@@ -44,8 +44,9 @@ std::string OpenframeTokenExtractor::extractToken() {
     std::string contents((std::istreambuf_iterator<char>(token_file)), std::istreambuf_iterator<char>());
     token_file.close();
 
-    if (isPlainJwt(contents)) {
-        return contents;
+    std::string trimmed = contents.substr(0, contents.find_last_not_of(" \t\r\n") + 1);
+    if (isPlainJwt(trimmed)) {
+        return trimmed;
     }
 
     // Old encrypted format: its first line

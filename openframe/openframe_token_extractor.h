@@ -10,7 +10,7 @@ public:
                                    const std::string& token_file_path);
     ~OpenframeTokenExtractor() = default;
 
-    // Read the token file: a plain JWT as is, else decrypt the old format
+    // Read the token file: a plain JWT (trailing whitespace ignored) as is, else decrypt the old format
     std::string extractToken();
 
 private:

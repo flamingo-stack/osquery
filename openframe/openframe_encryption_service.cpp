@@ -5,7 +5,7 @@
 #include <sstream>
 #include <iomanip>
 
-// Public key old agents pass as --openframe-secret to encrypt the token file.
+// Published constant, not a secret: the key old agents pass as --openframe-secret for the encrypted token file.
 static const char* const kLegacyTokenKey = "12345678901234567890123456789012";
 
 OpenframeEncryptionService::OpenframeEncryptionService(const std::string& secret)
