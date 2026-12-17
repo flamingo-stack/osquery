@@ -15,12 +15,12 @@ The `openframe/` directory implements a small, focused authentication subsystem 
 
 - `openframe/openframe_authorization_manager.h` / `.cpp` — `OpenframeAuthorizationManager` is a `boost::noncopyable` singleton that holds the current bearer token in memory (`token_`) and exposes `updateToken(const std::string&)` and `getToken() const`. The constructor/destructor are private; only `OpenframeAuthorizationManagerProvider` may construct it.
 - `openframe/openframe_authorization_manager_provider.h` — `OpenframeAuthorizationManagerProvider::getInstance()` returns the single process-wide instance using a function-local `static`, which is thread-safe under C++11 initialization semantics.
-- `openframe/openframe_token_extractor.h` / `.cpp` — `OpenframeTokenExtractor::extractToken()` reads one line from a token file at `token_file_path_`, treats it as ciphertext, and hands it to the injected `OpenframeEncryptionService` for decryption.
-- `openframe/openframe_token_refresher.h` / `.cpp` — `OpenframeTokenRefresher` runs a background thread that calls `extractor_->extractToken()` every 5 seconds and, if the decrypted token differs from the one currently held by `OpenframeAuthorizationManagerProvider`, calls `updateToken()` to rotate it in place.
+- `openframe/openframe_token_extractor.h` / `.cpp` — `OpenframeTokenExtractor::extractToken()` reads the token file at `token_file_path_`. A file that is exactly a JWT (three base64url parts, trailing whitespace ignored) is the token itself; anything else is the format older agents write, whose first line is ciphertext handed to the injected `OpenframeEncryptionService` for decryption.
+- `openframe/openframe_token_refresher.h` / `.cpp` — `OpenframeTokenRefresher` runs a background thread that calls `extractor_->extractToken()` every 5 seconds and, if the token differs from the one currently held by `OpenframeAuthorizationManagerProvider`, calls `updateToken()` to rotate it in place. It is started even when the first read at start-up fails, so a token written later is picked up within 5 seconds.
 
 ```mermaid
 flowchart LR
-    TokenFile["Encrypted Token File"] --> Extractor["OpenframeTokenExtractor"]
+    TokenFile["Token File (plain JWT, or ciphertext from older agents)"] --> Extractor["OpenframeTokenExtractor"]
     Extractor --> Encryption["OpenframeEncryptionService"]
     Encryption --> Extractor
     Refresher["OpenframeTokenRefresher (background thread, 5s interval)"] --> Extractor
@@ -31,7 +31,7 @@ flowchart LR
 
 Key properties of this design worth preserving when you touch this code:
 
-- The token is **never held in plaintext on disk** — only the encrypted file is persisted; decryption happens in-process, on read.
+- The token file holds the plain JWT, or AES-256-GCM ciphertext written by older agents. The key every agent passes is a published constant, so encryption never protected the token from a local reader: the protection is the permissions of the agent's secured directory. A failed decrypt never falls back to reading the file as plain.
 - Rotation is polling-based (every 5 seconds) rather than push-based, so a revoked token can remain valid in memory for up to that interval.
 - All extraction/refresh failures are caught and logged (`LOG(ERROR)`) rather than propagated, so a refresh failure never crashes the agent; the previous valid token is kept until a new one successfully decrypts.
 - `OpenframeTokenRefresher`'s and `OpenframeTokenExtractor`'s constructors **throw `std::runtime_error`** on invalid construction arguments (null extractor or encryption service, empty token path). `OpenframeEncryptionService` does not throw on an empty secret: it uses the published legacy key, and `decrypt()` refuses a secret that is not 32 bytes. This currently diverges from the repository convention described below.
@@ -54,6 +54,7 @@ When writing code that touches the filesystem or performs operations that do not
 
 `openframe/openframe_encryption_service.h` / `.cpp` implements `OpenframeEncryptionService`, the only encryption primitive in this repository's own code (as opposed to vendored third-party crypto libraries under `libraries/cmake/source/libgcrypt*`). It uses OpenSSL's EVP interface with AES-256-GCM:
 
+- It only reads token files written by older agents. Its key is `--openframe-secret`; an empty one means the published legacy key, and `decrypt()` refuses a key that is not 32 bytes.
 - `KEY_SIZE = 32` bytes (256-bit key), `IV_SIZE = 12` bytes (96-bit GCM nonce), `TAG_SIZE = 16` bytes (128-bit authentication tag).
 - `decrypt(const std::string& data)` expects `data` to be base64-encoded `IV || ciphertext || TAG`, in that order.
 - It base64-decodes via `base64Decode`, validates the decoded size is at least `IV_SIZE + TAG_SIZE`, then slices out the IV (first 12 bytes), tag (last 16 bytes), and ciphertext (the remainder).
@@ -62,7 +63,7 @@ When writing code that touches the filesystem or performs operations that do not
 
 ```mermaid
 sequenceDiagram
-    participant File as Encrypted Token File
+    participant File as Token File (older format)
     participant Extractor as OpenframeTokenExtractor
     participant Enc as OpenframeEncryptionService
     participant OpenSSL
@@ -102,7 +103,7 @@ osquery accepts two broad classes of untrusted input: SQL text (interactive shel
 - The [Database Core](../../reference/architecture/osquery-database/database_core_overview.md) request protocol (`get`, `put`, `putBatch`, `remove`, `remove_range`, `scan`, `reset`) explicitly validates action names, required fields, JSON well-formedness for batch input, and range ordering, returning failure `Status` objects for anything malformed rather than attempting a best-effort operation. Follow this same "validate explicitly, fail with `Status`" pattern for any new registry action.
 - [Ephemeral Storage](../../reference/architecture/osquery-database/ephemeral_storage_overview.md) validates that `removeRange`'s lower bound is not greater than the upper bound before acting, and treats a `scan` maximum of zero as "unbounded" rather than "zero results" — a subtlety to preserve if you reimplement scan semantics elsewhere, since silently reinterpreting "0" as "no results" would be a behavior change, not just a cosmetic one.
 - Table plugins such as the example in `external/examples/read_only_table/main.cpp` build `TableRows` from a `QueryContext& request`; any constraints extracted from that context (paths, file names, registry keys, PIDs) should be treated as attacker-influenced on any host where an unprivileged user can submit queries through an extension or the shell, and validated before being used to open files, spawn processes, or form shell commands.
-- The `OpenframeTokenExtractor::extractToken()` path treats the token file's content as opaque ciphertext and never parses or interprets it before handing it to `OpenframeEncryptionService::decrypt` — do not add any parsing of the raw file content ahead of decryption, since that would create a pre-authentication parsing surface.
+- `OpenframeTokenExtractor::extractToken()` parses the raw file only to tell the two formats apart: a character-class scan for exactly three non-empty base64url parts, with no decoding. Keep that check this narrow, and send everything else to `OpenframeEncryptionService::decrypt` unchanged.
 
 ### Example: Defensive Size Checks Before Cryptographic Operations
 
@@ -122,7 +123,7 @@ Any new code that parses a fixed-layout binary blob (IV + ciphertext + tag, or s
 | Vulnerability Class | Where It Applies In This Repository | Mitigation In Place / Expected |
 |---|---|---|
 | Privilege escalation via file ownership | Filesystem operations run as root (osqueryd) | `DropPrivileges` (`osquery/core/tests/posix/permissions_tests.cpp`) scopes elevated access and refuses to re-escalate back to root (`dropTo(0, 0)` fails) |
-| Plaintext secret storage | OpenFrame token persisted to disk | Token file stores AES-256-GCM ciphertext only; `OpenframeEncryptionService` decrypts in memory, never writes plaintext back to disk |
+| Plaintext secret storage | OpenFrame token persisted to disk | The token file holds the plain JWT (or, from older agents, ciphertext under a published key) and relies on the secured directory's permissions; osquery never writes the token back to disk |
 | Tampered ciphertext / token forgery | Token file content | GCM authentication tag verification inside `EVP_DecryptFinal_ex` rejects any ciphertext whose tag does not match |
 | Truncated/malformed binary input causing out-of-bounds reads | `OpenframeEncryptionService::decrypt`, any binary parsing in table plugins | Explicit `decoded.size() < IV_SIZE + TAG_SIZE` check before slicing |
 | Swallowed exceptions crashing a background thread | `OpenframeTokenRefresher::process()` | Catches `std::exception` and `...` around the whole refresh cycle, logs via `LOG(ERROR)`, and continues the loop rather than terminating the thread |
@@ -157,10 +158,10 @@ For broader test-writing conventions and how to run the suite, see [Testing](../
 
 ## Environment Variables And Secrets Management
 
-osquery's runtime configuration is primarily flag-driven (gflags, see [gflags](../../reference/architecture/gflags/gflags.md)) rather than environment-variable driven, and the repository material shown here defines no default credentials or hardcoded secrets in source. Key points for secrets handling:
+osquery's runtime configuration is primarily flag-driven (gflags, see [gflags](../../reference/architecture/gflags/gflags.md)) rather than environment-variable driven, and the repository material shown here defines no secret credentials in source: the one embedded key, the legacy token key in `openframe/openframe_encryption_service.cpp`, is a published constant every agent passes today, kept only to read token files from older agents. Key points for secrets handling:
 
-- The OpenFrame bearer token lives only as **encrypted content on disk** (read by `OpenframeTokenExtractor`) and **decrypted content in process memory** (held by `OpenframeAuthorizationManager` via `OpenframeAuthorizationManagerProvider::getInstance()`). There is no code path in this repository that writes the decrypted token back to disk or logs it.
-- The AES-256-GCM `secret_` passed into `OpenframeEncryptionService`'s constructor must come from a secure provisioning channel outside of source control; the constructor's only validation is that it is non-empty (`if (secret_.empty()) { throw ... }`) — it does not verify the secret is 32 bytes, so callers constructing this service are responsible for supplying a correctly sized key.
+- The OpenFrame bearer token lives on disk as the plain JWT, or as ciphertext written by older agents (read by `OpenframeTokenExtractor`), and in process memory (held by `OpenframeAuthorizationManager` via `OpenframeAuthorizationManagerProvider::getInstance()`). There is no code path in this repository that writes the token back to disk or logs it.
+- The AES-256-GCM `secret_` passed into `OpenframeEncryptionService`'s constructor is the `--openframe-secret` flag. An empty one means the published legacy key, and `decrypt()` refuses a key that is not 32 bytes.
 - Database-related flags (`database_path` / `db_path`, `disable_database`, `database_dump`) control where and whether state is persisted to disk; treat `database_dump` as a local-debugging-only flag because it will print the contents of the `configurations`, `queries`, and other domains, which may include sensitive configuration.
 - Refer to your environment configuration for the actual token file path and secret provisioning mechanism used in your deployment; neither is hardcoded in this repository's source.
 
