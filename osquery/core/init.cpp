@@ -160,7 +160,7 @@ FLAG(bool, ephemeral, false, "Skip pidfile and database state checks");
 
 /// OpenFrame functionality flags
 FLAG(bool, openframe_mode, false, "Enable OpenFrame mode");
-FLAG(string, openframe_secret, "", "OpenFrame secret key for authentication");
+FLAG(string, openframe_secret, "", "Key of the old encrypted token file format; ignored for a plain token file (kept for old agents)");
 FLAG(string, openframe_token_path, "", "Path to the OpenFrame token file");
 
 /// The path to the pidfile for osqueryd
@@ -211,26 +211,25 @@ void initWorkDirectories() {
 void initOpenFrame() {
   VLOG(1) << "OpenFrame mode enabled";
 
-  // Initialize OpenFrame components if secret is provided
-  if (FLAGS_openframe_secret.empty()) {
-    LOG(ERROR) << "OpenFrame mode enabled but secret not set";
-    return;
-  }
-
   try {
     // Create openframe token services
     auto encryption_service = std::make_shared<OpenframeEncryptionService>(FLAGS_openframe_secret);
     auto token_extractor = std::make_shared<OpenframeTokenExtractor>(encryption_service, FLAGS_openframe_token_path);
     
-    auto initial_token = token_extractor->extractToken();
-    if (!initial_token.empty()) {
-      auto& auth_manager = OpenframeAuthorizationManagerProvider::getInstance();
-      auth_manager.updateToken(initial_token);
-      LOG(INFO) << "OpenFrame token extracted successfully";
-    } else {
-      LOG(ERROR) << "Failed to get initial token from token file";
+    // A failed first read must not skip the refresher, which retries every 5 seconds.
+    try {
+      auto initial_token = token_extractor->extractToken();
+      if (!initial_token.empty()) {
+        auto& auth_manager = OpenframeAuthorizationManagerProvider::getInstance();
+        auth_manager.updateToken(initial_token);
+        LOG(INFO) << "OpenFrame token extracted successfully";
+      } else {
+        LOG(ERROR) << "Failed to get initial token from token file";
+      }
+    } catch (const std::exception& e) {
+      LOG(ERROR) << "Failed to read the initial OpenFrame token: " << e.what();
     }
-    
+
     // Create and start token refresher
     static auto token_refresher = std::make_shared<OpenframeTokenRefresher>(token_extractor);
     token_refresher->start();
