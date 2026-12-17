@@ -34,7 +34,7 @@ Key properties of this design worth preserving when you touch this code:
 - The token is **never held in plaintext on disk** — only the encrypted file is persisted; decryption happens in-process, on read.
 - Rotation is polling-based (every 5 seconds) rather than push-based, so a revoked token can remain valid in memory for up to that interval.
 - All extraction/refresh failures are caught and logged (`LOG(ERROR)`) rather than propagated, so a refresh failure never crashes the agent; the previous valid token is kept until a new one successfully decrypts.
-- `OpenframeTokenRefresher`'s constructor and `OpenframeEncryptionService`'s constructor both **throw `std::runtime_error`** on invalid construction arguments (null extractor, empty secret). This currently diverges from the repository convention described below.
+- `OpenframeTokenRefresher`'s and `OpenframeTokenExtractor`'s constructors **throw `std::runtime_error`** on invalid construction arguments (null extractor or encryption service, empty token path). `OpenframeEncryptionService` does not throw on an empty secret: it uses the published legacy key, and `decrypt()` refuses a secret that is not 32 bytes. This currently diverges from the repository convention described below.
 
 ### Privilege Dropping
 
@@ -126,7 +126,7 @@ Any new code that parses a fixed-layout binary blob (IV + ciphertext + tag, or s
 | Tampered ciphertext / token forgery | Token file content | GCM authentication tag verification inside `EVP_DecryptFinal_ex` rejects any ciphertext whose tag does not match |
 | Truncated/malformed binary input causing out-of-bounds reads | `OpenframeEncryptionService::decrypt`, any binary parsing in table plugins | Explicit `decoded.size() < IV_SIZE + TAG_SIZE` check before slicing |
 | Swallowed exceptions crashing a background thread | `OpenframeTokenRefresher::process()` | Catches `std::exception` and `...` around the whole refresh cycle, logs via `LOG(ERROR)`, and continues the loop rather than terminating the thread |
-| Uninitialized/invalid cryptographic objects | `OpenframeEncryptionService` constructor, `OpenframeTokenRefresher` constructor | Both constructors reject empty secrets / null extractor by throwing immediately rather than operating half-configured |
+| Uninitialized/invalid cryptographic objects | `OpenframeEncryptionService::decrypt`, `OpenframeTokenExtractor` and `OpenframeTokenRefresher` constructors | `decrypt()` refuses a secret that is not 32 bytes (an empty secret means the published legacy key); the constructors reject a null dependency or an empty token path by throwing immediately rather than operating half-configured |
 | Database left with no active backend after a storage failure | `osquery/database/database.cpp` | Reset path activates the `ephemeral` plugin and reports failure rather than leaving the registry without a working plugin |
 | Convention drift that reintroduces exceptions instead of `Status` in osquery-namespace code | `openframe/*.cpp` currently throws `std::runtime_error` from several constructors and `decrypt()` | Flagged by active repository rule `OSQUERY-003`/`OSQUERY-010` — see Security Testing and Code Review Guidelines below |
 
