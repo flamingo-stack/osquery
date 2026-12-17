@@ -45,15 +45,15 @@ std::string OpenframeTokenExtractor::extractToken() {
     token_file.close();
 
     std::string trimmed = contents.substr(0, contents.find_last_not_of(" \t\r\n") + 1);
+    if (trimmed.empty()) {
+        throw std::runtime_error("Token file is empty");
+    }
     if (isPlainJwt(trimmed)) {
         return trimmed;
     }
 
     // Old encrypted format: its first line
     std::string encrypted_token = contents.substr(0, contents.find('\n'));
-    if (encrypted_token.empty()) {
-        throw std::runtime_error("Token file is empty");
-    }
 
     try {
         // Decrypt the token using the encryption service
