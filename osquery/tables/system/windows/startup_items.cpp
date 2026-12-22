@@ -9,6 +9,9 @@
 
 #include <osquery/tables/system/windows/startup_items.h>
 
+#include <map>
+#include <string_view>
+
 #include <osquery/utils/system/system.h>
 
 #include <boost/algorithm/string.hpp>
@@ -26,6 +29,7 @@
 #include <osquery/process/process.h>
 #include <osquery/utils/conversions/split.h>
 #include <osquery/utils/conversions/tryto.h>
+#include <osquery/utils/conversions/windows/strings.h>
 #include <osquery/utils/system/env.h>
 
 namespace fs = boost::filesystem;
@@ -60,6 +64,164 @@ const std::set<std::string> kStartupStatusRegKeys = {
 
 bool isStartupItemDisabled(const std::string& approved) {
   return (tryTo<int>(approved.substr(0, 2), 16).takeOr(0) & 1) != 0;
+}
+
+namespace {
+
+const std::wstring kMachineHive = L"HKEY_LOCAL_MACHINE";
+const std::wstring kUsersHive = L"HKEY_USERS";
+const std::wstring kApprovedKey =
+    L"\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved"
+    L"\\";
+const std::wstring kUserStartupDirectory =
+    L"\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup";
+const std::wstring kMachineStartupDirectory =
+    L"C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup";
+
+int compareWindowsNames(std::wstring_view lhs, std::wstring_view rhs) {
+  const auto order = CompareStringOrdinal(lhs.data(),
+                                          static_cast<int>(lhs.size()),
+                                          rhs.data(),
+                                          static_cast<int>(rhs.size()),
+                                          TRUE);
+  return order == 0 ? lhs.compare(rhs) : order - CSTR_EQUAL;
+}
+
+struct WindowsNameLess {
+  bool operator()(const std::wstring& lhs, const std::wstring& rhs) const {
+    return compareWindowsNames(lhs, rhs) < 0;
+  }
+};
+
+using StartupFolderOwners =
+    std::map<std::wstring, std::wstring, WindowsNameLess>;
+using ApprovalStatuses = std::map<std::wstring,
+                                  std::map<std::wstring, bool, WindowsNameLess>,
+                                  WindowsNameLess>;
+
+std::wstring normalizeDirectory(const std::string& path) {
+  auto wide_path = stringToWstring(path);
+  const auto end = wide_path.find_last_not_of(L"\\");
+  return end == std::wstring::npos ? L"" : wide_path.substr(0, end + 1);
+}
+
+StartupFolderOwners startupFolderOwners(const QueryData& profiles) {
+  StartupFolderOwners owners;
+  for (const auto& profile : profiles) {
+    const auto directory = normalizeDirectory(profile.at("directory"));
+    const auto sid = stringToWstring(profile.at("uuid"));
+    const auto sid_prefix = std::wstring_view(sid).substr(0, 4);
+    if (directory.empty() || compareWindowsNames(sid_prefix, L"S-1-") != 0) {
+      continue;
+    }
+
+    auto [owner, inserted] =
+        owners.emplace(directory + kUserStartupDirectory, sid);
+    if (!inserted && compareWindowsNames(owner->second, sid) != 0) {
+      owner->second.clear();
+    }
+  }
+  return owners;
+}
+
+std::wstring registryApprovalPath(const std::wstring& source) {
+  const auto hive_end = source.find(L'\\');
+  if (hive_end == std::wstring::npos) {
+    return {};
+  }
+
+  const std::wstring_view hive(source.data(), hive_end);
+  auto scope_end = hive_end;
+  if (compareWindowsNames(hive, kUsersHive) == 0) {
+    scope_end = source.find(L'\\', hive_end + 1);
+    if (scope_end == std::wstring::npos) {
+      return {};
+    }
+  } else if (compareWindowsNames(hive, kMachineHive) != 0) {
+    return {};
+  }
+
+  const auto key = std::wstring_view(source).substr(scope_end);
+  const auto scope = source.substr(0, scope_end);
+  if (compareWindowsNames(
+          key, L"\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run") == 0) {
+    return scope + kApprovedKey + L"Run";
+  }
+  if (compareWindowsNames(key,
+                          L"\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\Curren"
+                          L"tVersion\\Run") == 0) {
+    return scope + kApprovedKey + L"Run32";
+  }
+
+  return {};
+}
+
+std::wstring approvalPath(const Row& row, const StartupFolderOwners& owners) {
+  const auto source = stringToWstring(row.at("key"));
+  const auto prefix = std::wstring_view(source).substr(0, 5);
+  if (compareWindowsNames(prefix, L"HKEY_") == 0) {
+    return registryApprovalPath(source);
+  }
+
+  const auto directory = normalizeDirectory(row.at("key"));
+  if (compareWindowsNames(directory, kMachineStartupDirectory) == 0) {
+    return kMachineHive + kApprovedKey + L"StartupFolder";
+  }
+  const auto owner = owners.find(directory);
+  if (owner == owners.end() || owner->second.empty()) {
+    return {};
+  }
+  return kUsersHive + L"\\" + owner->second + kApprovedKey + L"StartupFolder";
+}
+
+bool isDisabledApproval(const Row& approval) {
+  const auto& data = approval.at("data");
+  return approval.at("type") == "REG_BINARY" && data.size() == 24 &&
+         data.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos &&
+         isStartupItemDisabled(data);
+}
+
+ApprovalStatuses indexApprovalStatuses(const QueryData& approvals) {
+  ApprovalStatuses statuses;
+  for (const auto& row : approvals) {
+    if (row.at("type") == "subkey") {
+      continue;
+    }
+
+    const auto disabled = isDisabledApproval(row);
+    auto& names = statuses[stringToWstring(row.at("key"))];
+    auto [state, inserted] =
+        names.emplace(stringToWstring(row.at("name")), disabled);
+    if (!inserted && !disabled) {
+      state->second = false;
+    }
+  }
+  return statuses;
+}
+
+} // namespace
+
+void assignStartupApprovalStatuses(QueryData& entries,
+                                   const QueryData& approvals,
+                                   const QueryData& profiles) {
+  const auto owners = startupFolderOwners(profiles);
+  const auto approval_statuses = indexApprovalStatuses(approvals);
+  for (auto& entry : entries) {
+    entry["status"] = "enabled";
+    const auto key = approvalPath(entry, owners);
+    if (key.empty()) {
+      continue;
+    }
+
+    const auto states = approval_statuses.find(key);
+    if (states == approval_statuses.end()) {
+      continue;
+    }
+    const auto status = states->second.find(stringToWstring(entry.at("name")));
+    if (status != states->second.end() && status->second) {
+      entry["status"] = "disabled";
+    }
+  }
 }
 
 bool parseStartupPath(const std::string& entry, Row& r) {
@@ -127,19 +289,20 @@ QueryData genStartupItems(QueryContext& context) {
   std::string startupFolderSubQuery =
       "SELECT filename,path,directory FROM file WHERE path LIKE \"" +
       boost::join(kStartupFolderDirectories, "\" OR path LIKE \"") + "\"";
-  std::string statusSubQuery =
-      "SELECT name,data AS status FROM (select name,data from registry WHERE "
-      "key LIKE \"" +
+  std::string statusQuery =
+      "SELECT key,name,data,type FROM registry WHERE key LIKE \"" +
       boost::join(kStartupStatusRegKeys,
-                  "\" UNION SELECT name,data FROM registry WHERE key LIKE \"") +
-      "\")";
+                  "\" UNION SELECT key,name,data,type FROM registry WHERE key "
+                  "LIKE \"") +
+      "\"";
+  SQL startup_results(startupSubQuery + " UNION " + startupFolderSubQuery);
+  auto& startup_rows = startup_results.rows();
+  const SQL approval_rows(statusQuery);
+  const SQL profiles("SELECT directory,uuid FROM users");
+  assignStartupApprovalStatuses(
+      startup_rows, approval_rows.rows(), profiles.rows());
 
-  SQL startupResults("SELECT key,R1.name as name,data,status FROM (" +
-                     startupSubQuery + " UNION " + startupFolderSubQuery +
-                     ") R1 LEFT JOIN (" + statusSubQuery +
-                     ") R2 ON R1.name = R2.name ");
-
-  for (const auto& startup : startupResults.rows()) {
+  for (const auto& startup : startup_rows) {
     Row r;
 
     if (boost::starts_with(startup.at("key"), "HKEY_LOCAL_MACHINE") ||
@@ -164,8 +327,7 @@ QueryData genStartupItems(QueryContext& context) {
       continue;
     }
 
-    r["status"] =
-        isStartupItemDisabled(startup.at("status")) ? "disabled" : "enabled";
+    r["status"] = startup.at("status");
     r["name"] = startup.at("name");
     r["source"] = startup.at("key");
     r["type"] = "Startup Item";

@@ -30,5 +30,9 @@ bool parseStartupPath(const std::string& entry, Row& r);
  */
 bool isStartupItemDisabled(const std::string& approved);
 
+void assignStartupApprovalStatuses(QueryData& entries,
+                                   const QueryData& approvals,
+                                   const QueryData& profiles);
+
 } // namespace tables
 } // namespace osquery
